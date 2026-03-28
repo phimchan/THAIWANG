@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>สรุปรายการสั่งซื้อ | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        :root {
+            --primary-color: #10b981; 
+            --primary-dark: #059669;
+            --dark-bg: #1e293b; 
+            --light-gray: #f8fafc;
+            --danger-color: #ef4444; 
+            --white: #ffffff; 
+            --warning-color: #f59e0b;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.06);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--light-gray); padding-bottom: 40px; color: var(--text-main); }
+
+        /* --- Navbar --- */
+        .navbar { 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(10px); 
+            padding: 15px 20px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            box-shadow: var(--shadow-sm); 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000; 
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .btn-back { 
+            text-decoration: none; 
+            color: var(--text-main); 
+            font-weight: 500; 
+            display: flex; 
+            align-items: center; 
+            gap: 5px; 
+            transition: 0.2s;
+        }
+        .btn-back:hover { color: var(--primary-color); transform: translateX(-2px); }
+
+        /* --- Main Container --- */
+        .container { width: 100%; max-width: 800px; margin: 20px auto; padding: 0 15px; }
+        .order-card { 
+            background: var(--white); 
+            padding: clamp(20px, 5vw, 40px); 
+            border-radius: 32px; 
+            box-shadow: var(--shadow-md); 
+            width: 100%; 
+            border: 1px solid var(--border-color);
+        }
+
+        .section-header { 
+            font-size: 1.15rem; 
+            font-weight: 600; 
+            color: var(--dark-bg); 
+            margin-bottom: 18px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+        }
+
+        /* --- Cart Items --- */
+        .cart-item { 
+            display: flex; 
+            padding: 15px; 
+            background: var(--white); 
+            border-radius: 20px; 
+            align-items: center; 
+            gap: 15px; 
+            margin-bottom: 15px; 
+            border: 1px solid var(--border-color); 
+            box-shadow: var(--shadow-sm);
+            transition: 0.3s;
+        }
+        .cart-item:hover { border-color: #cbd5e1; transform: translateY(-2px); }
+        
+        .item-img { 
+            width: 75px; 
+            height: 75px; 
+            border-radius: 16px; 
+            object-fit: cover; 
+            background: #f1f5f9; 
+            border: 1px solid #e2e8f0; 
+        }
+        .item-info { flex: 1; }
+        .item-info h4 { font-size: 1rem; color: var(--dark-bg); margin-bottom: 4px; font-weight: 500; }
+        .promo-applied { font-size: 0.8rem; color: var(--success-color); font-weight: 500; margin-bottom: 5px; }
+        
+        /* Qty Controls */
+        .qty-control { display: flex; align-items: center; gap: 12px; background: #f8fafc; width: fit-content; padding: 4px; border-radius: 50px; border: 1px solid #e2e8f0; }
+        .btn-qty { width: 28px; height: 28px; border-radius: 50%; border: none; background: var(--white); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; transition: 0.2s; color: var(--text-main); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .qty-num { font-weight: 600; min-width: 24px; text-align: center; font-size: 0.95rem; color: var(--dark-bg); }
+
+        /* Remove Button */
+        .btn-remove-item { width: 36px; height: 36px; border-radius: 12px; background: #fff5f5; color: var(--danger-color); border: 1px solid #fecdd3; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        .btn-clear-all { color: var(--danger-color); font-size: 0.85rem; background: #fef2f2; border: 1px solid #fecdd3; padding: 6px 14px; border-radius: 50px; cursor: pointer; font-weight: 500; }
+
+        /* --- Tank Management --- */
+        .tank-mgmt-section { background: #fef2f2; border: 1px solid #fecdd3; border-radius: 20px; padding: 20px; margin-bottom: 25px; }
+        .input-lost { width: 80px; padding: 8px; border: 2px solid #fca5a5; border-radius: 12px; text-align: center; font-weight: 600; font-size: 1.1rem; outline: none; color: var(--danger-color); }
+
+        /* --- Map & Address --- */
+        #map { width: 100%; height: 250px; border-radius: 20px; margin-bottom: 15px; border: 1px solid var(--border-color); z-index: 1; }
+        .btn-gps { background: var(--dark-bg); color: white; border: none; padding: 12px 20px; border-radius: 14px; cursor: pointer; margin-bottom: 15px; font-weight: 500; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+
+        .address-section { background: var(--light-gray); padding: 25px; border-radius: 24px; border: 1px solid var(--border-color); margin: 25px 0; }
+        .address-manage-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+
+        /* --- Datetime --- */
+        .delivery-datetime-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .datetime-box input, .datetime-box select { padding: 14px; border-radius: 14px; border: 1px solid var(--border-color); width: 100%; font-size: 0.95rem; }
+        
+        .note-input { width: 100%; padding: 14px; border-radius: 14px; border: 1px solid var(--border-color); margin-top: 10px; font-size: 0.95rem; resize: none; }
+
+        /* --- Payment Cards --- */
+        .payment-wrapper { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
+        .payment-card-input { display: none; }
+        .payment-card-label { display: flex; align-items: center; padding: 15px 20px; background: var(--light-gray); border: 2px solid var(--border-color); border-radius: 18px; cursor: pointer; transition: all 0.2s ease; gap: 15px; position: relative; }
+        .payment-card-input:checked + .payment-card-label { border-color: var(--primary-color); background: #f0fdf4; }
+        .pay-icon-circle { width: 48px; height: 48px; background: white; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: var(--shadow-sm); }
+        .pay-check-mark { position: absolute; right: 20px; width: 24px; height: 24px; background: var(--primary-color); color: white; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; }
+        .payment-card-input:checked + .payment-card-label .pay-check-mark { display: flex; }
+
+        /* --- Totals & Submit --- */
+        .total-row { display: flex; justify-content: space-between; font-size: 1.6rem; font-weight: 700; color: var(--primary-color); margin: 20px 0; border-top: 1px dashed var(--border-color); padding-top: 20px; }
+        .summary-row { display: flex; justify-content: space-between; font-size: 1rem; margin-bottom: 8px; font-weight: 500; }
+        .text-danger { color: var(--danger-color); }
+        .text-success { color: var(--success-color); }
+
+        .btn-confirm { width: 100%; padding: 18px; background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: white; border: none; border-radius: 18px; font-size: 1.15rem; font-weight: 600; cursor: pointer; transition: 0.3s; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3); }
+        .block-warning-box { background: #fef2f2; border: 2px solid var(--danger-color); padding: 25px; border-radius: 20px; text-align: center; margin-top: 20px; display: none; }
+        .btn-pay-fine { display: inline-block; margin-top: 15px; padding: 12px 24px; background: var(--danger-color); color: white; text-decoration: none; font-weight: 600; border-radius: 14px; }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="home.html" class="btn-back"><span>←</span> ย้อนกลับ</a>
+        <h2 style="color: var(--primary-dark); font-size: 1.15rem; font-weight: 600;">ดำเนินการสั่งซื้อ</h2>
+        <div style="width: 45px;"></div>
+    </nav>
+
+    <div class="container">
+        <div class="order-card">
+            
+            <div id="tankArea" class="tank-mgmt-section">
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <span style="font-size: 1.6rem;">📦</span>
+                    <div>
+                        <p style="color: #b91c1c; font-weight: 600; font-size: 1rem;">ยอดค้างคืนถังน้ำปัจจุบัน: <span id="pendingTanksLabel">0</span> ใบ</p>
+                    </div>
+                </div>
+
+                <div class="lost-report-box" style="margin-top: 15px;">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 500; font-size: 0.95rem; color: #7f1d1d;">
+                        <input type="checkbox" id="chkLost" onchange="toggleLostBox()" style="width: 18px; height: 18px; accent-color: var(--danger-color);"> ฉันมีถังสูญหาย (ต้องการชำระค่าปรับ)
+                    </label>
+                    <div id="lostBox" style="display: none; margin-top: 15px; border-top: 1px dashed #fecdd3; padding-top: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <label style="font-size: 0.9rem; font-weight: 500; color: #991b1b;">ระบุจำนวนถังที่หาย (ใบ):</label>
+                            <input type="number" id="lostCountInput" class="input-lost" value="0" min="0" oninput="reCalcTotal()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <span>🛒 รายการสินค้าในตะกร้า</span>
+                <button class="btn-clear-all" onclick="clearCart()">ล้างทั้งหมด</button>
+            </div>
+            <div id="cart-list"></div>
+
+            <div class="address-section">
+                <div class="address-manage-row">
+                    <div class="section-header" style="margin-bottom: 0;">🏡 ข้อมูลที่อยู่จัดส่ง</div>
+                    <a href="User_profile.html" style="background:var(--white); color:var(--primary-dark); border:1.5px solid var(--primary-color); padding:6px 14px; border-radius:50px; font-size:0.85rem; font-weight:500; text-decoration:none; transition:0.2s;">+ เพิ่มที่อยู่</a>
+                </div>
+                <div id="orderAddressList"></div>
+
+                <div class="section-header" style="margin-top: 25px;">📍 พิกัดจัดส่งสินค้า (กรุณาปักหมุด)</div>
+                <button class="btn-gps" onclick="findMyState()">🧭 ใช้ตำแหน่งปัจจุบันของฉัน</button>
+                <div id="map"></div>
+                <input type="hidden" id="order-lat" value="16.4862">
+                <input type="hidden" id="order-lng" value="104.5323">
+
+                <textarea id="order-note" class="note-input" rows="2" placeholder="ระบุรายละเอียดเพิ่มเติมให้พนักงานจัดส่ง (ถ้ามี)..."></textarea>
+
+                <div class="section-header" style="margin-top: 25px;">📅 นัดหมายจัดส่ง</div>
+                <div class="delivery-datetime-container">
+                    <div class="datetime-box"><input type="date" id="delivery-date" required></div>
+                    <div class="datetime-box">
+                        <select id="delivery-time-period">
+                            <option value="ช่วงเช้า (08:00 - 12:00)">ช่วงเช้า (08:00-12:00)</option>
+                            <option value="ช่วงบ่าย (13:00 - 17:00)">ช่วงบ่าย (13:00-17:00)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="blockWarningBox" class="block-warning-box">
+                <h3 style="color: var(--danger-color); margin-bottom: 10px;">⛔ ไม่สามารถทำรายการได้</h3>
+                <p style="font-size: 0.95rem; color: var(--dark-bg);">ระบบตรวจสอบพบว่า <b>คุณมียอดค่าปรับถังชำรุด/สูญหายค้างชำระ</b><br>กรุณาชำระเงินให้เสร็จสิ้นก่อนทำการสั่งซื้อออเดอร์ใหม่</p>
+                <a href="User_History.html" class="btn-pay-fine">💳 ไปชำระค่าปรับคลิกที่นี่</a>
+            </div>
+
+            <div class="summary-section" id="checkoutSection">
+                <div class="section-header">💳 เลือกวิธีการชำระเงิน</div>
+                <div class="payment-wrapper">
+                    <input type="radio" name="payment" value="cod" id="pay-cod" class="payment-card-input" checked>
+                    <label for="pay-cod" class="payment-card-label">
+                        <div class="pay-icon-circle">🚚</div>
+                        <div class="pay-info"><span class="pay-title">เก็บเงินปลายทาง (เงินสด)</span></div>
+                        <div class="pay-check-mark">✓</div>
+                    </label>
+
+                    <input type="radio" name="payment" value="qr" id="pay-qr" class="payment-card-input">
+                    <label for="pay-qr" class="payment-card-label">
+                        <div class="pay-icon-circle">📱</div>
+                        <div class="pay-info"><span class="pay-title">สแกน QR Code (โอนเงิน)</span></div>
+                        <div class="pay-check-mark">✓</div>
+                    </label>
+                </div>
+
+                <div style="margin-top: 25px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                    <div class="summary-row">
+                        <span>ยอดรวมสินค้า</span>
+                        <span id="subtotalVal">฿ 0</span>
+                    </div>
+                    <div id="promoArea" class="summary-row text-success" style="display: none;">
+                        <span>✨ ส่วนลดโปรโมชั่น</span>
+                        <span id="discountVal">-฿ 0</span>
+                    </div>
+                    <div id="fineArea" class="summary-row text-danger" style="display: none;">
+                        <span>⚠️ ค่าปรับถังสูญหาย</span>
+                        <span id="fineVal">฿ 0</span>
+                    </div>
+                    <div class="total-row">
+                        <span style="color: var(--text-main); font-size: 1.15rem; font-weight: 600;">ยอดรวมสุทธิ</span>
+                        <span id="grand-total">฿ 0</span>
+                    </div>
+                </div>
+
+                <button class="btn-confirm" id="btn-confirm-order" onclick="processOrder()">🚀 ยืนยันการสั่งซื้อ</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module" src="script.js"></script>
+
+    <script type="module">
+        import { collection, addDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        async function checkPendingFines() {
+            const userPhone = localStorage.getItem('userPhone');
+            if (!userPhone || !window.db) return;
+            try {
+                const q = query(collection(window.db, "orders"), where("customerPhone", "==", userPhone), where("status", "==", "pending_fine"));
+                const snapshot = await getDocs(q);
+                if (!snapshot.empty) {
+                    document.getElementById('checkoutSection').style.display = 'none';
+                    document.getElementById('blockWarningBox').style.display = 'block';
+                }
+            } catch (error) { console.error("Error checking fines:", error); }
+        }
+
+        async function renderCartItems() {
+            const cart = JSON.parse(localStorage.getItem('userCart')) || [];
+            const listArea = document.getElementById('cart-list');
+            if (cart.length === 0) {
+                listArea.innerHTML = '<p style="text-align:center; padding:40px; color:var(--text-muted); font-size:1.1rem;">ตะกร้าว่างเปล่า</p>';
+                reCalcTotal();
+                return;
+            }
+
+            let allPromos = [];
+            try {
+                const promoSnap = await getDocs(collection(window.db, "promotions"));
+                promoSnap.forEach(d => allPromos.push(d.data()));
+            } catch (e) { console.error(e); }
+
+            let cartHtml = '';
+            let currentTotalDiscount = 0;
+
+            cart.forEach((item, index) => {
+                // 🌟 แก้ไข: กรองโปรฯ ที่ตรงกับสินค้าและจำนวนถึงเกณฑ์ แล้วจัดลำดับเอา minQty สูงสุดไว้ก่อน
+                const matchPromo = allPromos
+                    .filter(p => p.productName === item.name && item.qty >= p.minQty)
+                    .sort((a, b) => b.minQty - a.minQty)[0]; 
+
+                let promoLabel = '';
+                if (matchPromo) {
+                    const disc = parseFloat(matchPromo.discountAmount);
+                    currentTotalDiscount += disc;
+                    promoLabel = `<div class="promo-applied">✨ เข้าเงื่อนไขโปรฯ: ${matchPromo.promoName} (-฿${disc})</div>`;
+                }
+
+                cartHtml += `
+                    <div class="cart-item">
+                        <img src="${item.imageUrl || 'https://via.placeholder.com/80'}" class="item-img">
+                        <div class="item-info">
+                            <h4>${item.name}</h4>
+                            ${promoLabel}
+                            <div class="qty-control">
+                                <button class="btn-qty" onclick="updateQty(${index}, -1)">&minus;</button>
+                                <span class="qty-num">${item.qty}</span>
+                                <button class="btn-qty" onclick="updateQty(${index}, 1)">&plus;</button>
+                            </div>
+                        </div>
+                        <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
+                            <div style="font-weight:600; font-size:1.1rem; color:var(--primary-dark);">฿${(item.price * item.qty).toLocaleString()}</div>
+                            <button class="btn-remove-item" onclick="removeItem(${index})">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                            </button>
+                        </div>
+                    </div>`;
+            });
+
+            listArea.innerHTML = cartHtml;
+            localStorage.setItem('tempDiscount', currentTotalDiscount);
+            reCalcTotal();
+        }
+
+        window.reCalcTotal = () => {
+            const cart = JSON.parse(localStorage.getItem('userCart')) || [];
+            let subTotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const discount = parseFloat(localStorage.getItem('tempDiscount') || 0);
+            const lostCount = parseInt(document.getElementById('lostCountInput').value) || 0;
+            const fineTotal = lostCount * 100; 
+
+            document.getElementById('subtotalVal').innerText = `฿ ${subTotal.toLocaleString()}`;
+
+            if (discount > 0) {
+                document.getElementById('promoArea').style.display = 'flex';
+                document.getElementById('discountVal').innerText = `-฿ ${discount.toLocaleString()}`;
+            } else {
+                document.getElementById('promoArea').style.display = 'none';
+            }
+
+            if (fineTotal > 0) {
+                document.getElementById('fineArea').style.display = 'flex';
+                document.getElementById('fineVal').innerText = `฿ ${fineTotal.toLocaleString()}`;
+            } else {
+                document.getElementById('fineArea').style.display = 'none';
+            }
+
+            const grandTotal = subTotal - discount + fineTotal;
+            document.getElementById('grand-total').innerText = `฿ ${grandTotal.toLocaleString()}`;
+            
+            return { subTotal, discount, fineTotal, grandTotal, lostCount };
+        };
+
+        window.processOrder = async () => {
+            const cart = JSON.parse(localStorage.getItem('userCart')) || [];
+            const addrInput = document.querySelector('input[name="selectedAddress"]:checked');
+            const payType = document.querySelector('input[name="payment"]:checked').value;
+            if (cart.length === 0) return alert('กรุณาเลือกสินค้าลงตะกร้าก่อนทำการสั่งซื้อ');
+            if (!addrInput) return alert('กรุณาเลือกที่อยู่สำหรับจัดส่งสินค้า');
+
+            const { subTotal, discount, fineTotal, grandTotal, lostCount } = reCalcTotal(); 
+            const btn = document.getElementById('btn-confirm-order');
+            btn.disabled = true; btn.innerText = '⏳ กำลังบันทึกออเดอร์...';
+
+            const orderData = {
+                customerName: localStorage.getItem('userName'),
+                customerPhone: localStorage.getItem('userPhone'),
+                address: addrInput.value,
+                items: cart,
+                subTotal: subTotal,
+                discountAmount: discount,
+                totalPrice: grandTotal,
+                lostTankFine: fineTotal,
+                lostTankQty: lostCount,
+                deliveryDate: document.getElementById('delivery-date').value,
+                deliveryPeriod: document.getElementById('delivery-time-period').value,
+                location: { lat: parseFloat(document.getElementById('order-lat').value), lng: parseFloat(document.getElementById('order-lng').value) },
+                paymentMethod: payType === 'cod' ? 'เก็บเงินปลายทาง' : 'QR Code',
+                paymentStatus: payType === 'qr' ? 'รอตรวจสอบยอดรวม' : 'รอเก็บเงินปลายทาง',
+                status: 'pending',
+                createdAt: new Date().toISOString(),
+                orderNote: document.getElementById('order-note').value
+            };
+
+            if (confirm('ยืนยันรายละเอียดการสั่งซื้อใช่หรือไม่?')) {
+                try {
+                    await addDoc(collection(window.db, "orders"), orderData);
+                    localStorage.removeItem('userCart');
+                    localStorage.removeItem('tempDiscount');
+                    localStorage.setItem('lastOrderAmount', grandTotal); 
+                    alert('สั่งซื้อสินค้าสำเร็จ! ขอบพระคุณที่ใช้บริการครับ');
+                    window.location.href = payType === 'qr' ? 'User_Payment.html' : 'home.html';
+                } catch (e) { alert(e.message); btn.disabled = false; btn.innerText = '🚀 ยืนยันการสั่งซื้อ'; }
+            } else { btn.disabled = false; btn.innerText = '🚀 ยืนยันการสั่งซื้อ'; }
+        };
+
+        window.updateQty = (index, delta) => {
+            let cart = JSON.parse(localStorage.getItem('userCart')) || [];
+            cart[index].qty += delta;
+            if (cart[index].qty < 1) cart.splice(index, 1);
+            localStorage.setItem('userCart', JSON.stringify(cart));
+            renderCartItems();
+        };
+        window.removeItem = (index) => { if (confirm('ลบรายการนี้?')) { let cart = JSON.parse(localStorage.getItem('userCart')) || []; cart.splice(index, 1); localStorage.setItem('userCart', JSON.stringify(cart)); renderCartItems(); } };
+        window.clearCart = () => { if (confirm('ล้างตะกร้า?')) { localStorage.removeItem('userCart'); renderCartItems(); } };
+        window.toggleLostBox = () => { document.getElementById('lostBox').style.display = document.getElementById('chkLost').checked ? 'block' : 'none'; if(!document.getElementById('chkLost').checked) document.getElementById('lostCountInput').value = 0; reCalcTotal(); };
+
+        const waitForDb = setInterval(() => { if (window.db) { clearInterval(waitForDb); checkPendingFines(); renderCartItems(); } }, 500);
+    </script>
+
+    <script>
+        let map, marker;
+        function initMap() {
+            const defPos = [16.4862, 104.5323];
+            map = L.map('map').setView(defPos, 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+            marker = L.marker(defPos, {draggable: true}).addTo(map);
+            map.on('click', (e) => { marker.setLatLng(e.latlng); document.getElementById('order-lat').value = e.latlng.lat; document.getElementById('order-lng').value = e.latlng.lng; });
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('delivery-date').value = today;
+            document.getElementById('delivery-date').min = today;
+        }
+        window.onload = initMap;
+        function findMyState() { navigator.geolocation.getCurrentPosition((pos) => { const {latitude, longitude} = pos.coords; map.setView([latitude, longitude], 17); marker.setLatLng([latitude, longitude]); document.getElementById('order-lat').value = latitude; document.getElementById('order-lng').value = longitude; }, () => { alert('GPS Error'); }); }
+    </script>
+</body>
+
+</html>

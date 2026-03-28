@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>หน้าหลัก | ธ.ไทวัง น้ำดื่มสะอาด</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #50C878; 
+            --primary-dark: #3dae63;
+            --secondary-bg: #ecfdf5; 
+            --dark-text: #1e293b;
+            --white: #ffffff; 
+            --gray-light: #f8fafc; 
+            --danger-color: #ef4444; 
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 15px 35px rgba(0, 0, 0, 0.1);
+            --warning-color: #f59e0b; /* สีสำหรับป้ายโปรโมชั่น */
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--gray-light); color: var(--dark-text); line-height: 1.6; overflow-x: hidden; }
+        .container { max-width: 1100px; margin: auto; padding: 0 20px; }
+        
+        /* --- Sidebar --- */
+        .sidebar { position: fixed; top: 0; right: -280px; width: 280px; height: 100%; background: var(--white); box-shadow: -5px 0 25px rgba(0, 0, 0, 0.15); z-index: 2000; transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1); padding: 25px 20px; }
+        .sidebar.active { right: 0; }
+        .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; }
+        .sidebar-menu-item { display: flex; align-items: center; gap: 15px; padding: 14px 15px; text-decoration: none; color: var(--dark-text); border-radius: 12px; transition: 0.2s; margin-bottom: 8px; cursor: pointer; font-weight: 500; font-size: 0.95rem; }
+        .sidebar-menu-item:hover { background-color: var(--secondary-bg); color: var(--primary-dark); transform: translateX(-5px); }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); display: none; z-index: 1500; transition: 0.3s; }
+        .overlay.active { display: block; }
+        
+        /* --- Navbar --- */
+        .navbar { background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 12px 0; position: sticky; top: 0; z-index: 1000; box-shadow: var(--shadow-sm); border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { color: var(--primary-color); font-size: clamp(1.2rem, 4vw, 1.5rem); font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+        .user-menu { display: flex; align-items: center; gap: clamp(10px, 2vw, 18px); }
+        .menu-btn { font-size: 1.5rem; cursor: pointer; color: var(--dark-text); padding: 5px; display: flex; align-items: center; transition: 0.2s; }
+        .menu-btn:active { transform: scale(0.9); }
+        
+        .btn-cart-nav { position: relative; background-color: var(--secondary-bg); color: var(--primary-dark); padding: 8px 16px; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; transition: 0.3s; }
+        .btn-cart-nav:hover { background-color: #d1fae5; transform: translateY(-2px); }
+        .cart-badge { background: var(--danger-color); color: white; font-size: 0.7rem; padding: 2px 7px; border-radius: 20px; box-shadow: 0 2px 5px rgba(239, 68, 68, 0.4); }
+        
+        /* --- Hero Section --- */
+        .hero { background: linear-gradient(135deg, var(--primary-color), #27ae60); padding: 50px 20px; text-align: center; color: var(--white); border-radius: 0 0 40px 40px; margin-bottom: 40px; box-shadow: 0 10px 25px rgba(80, 200, 120, 0.25); position: relative; overflow: hidden; }
+        .hero h1 { font-size: clamp(1.8rem, 6vw, 2.5rem); margin-bottom: 12px; font-weight: 600; text-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .hero p { opacity: 0.95; font-size: clamp(0.95rem, 3vw, 1.1rem); font-weight: 300; }
+        
+        .section-title { text-align: center; margin-bottom: 35px; font-size: clamp(1.4rem, 5vw, 1.8rem); font-weight: 600; color: var(--dark-text); position: relative; padding-bottom: 12px; }
+        .section-title::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 60px; height: 4px; background: var(--primary-color); border-radius: 4px; }
+        
+        /* --- Product Grid --- */
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 25px; margin-bottom: 60px; }
+        .product-card { position: relative; background: var(--white); padding: 20px; border-radius: 24px; text-align: center; border: 1px solid var(--border-color); box-shadow: var(--shadow-md); display: flex; flex-direction: column; justify-content: space-between; transition: all 0.3s ease; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: #cbd5e1; }
+        
+        /* 🌟 ป้ายโปรโมชั่นบนสินค้า 🌟 */
+        .promo-badge-tag {
+            position: absolute; top: 15px; left: 15px; background: var(--warning-color); color: white;
+            padding: 4px 12px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; z-index: 10;
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3); animation: pulsePromo 2s infinite;
+        }
+        @keyframes pulsePromo { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        .product-img-box { width: 100%; aspect-ratio: 1/1; margin-bottom: 15px; border-radius: 16px; overflow: hidden; background-color: #f1f5f9; display: flex; align-items: center; justify-content: center; }
+        .product-img-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .product-card:hover .product-img-box img { transform: scale(1.05); }
+        
+        .product-card h3 { font-size: 1.1rem; font-weight: 500; color: var(--dark-text); margin-bottom: 8px; }
+        .price-tag { display: block; color: var(--primary-dark); font-size: 1.4rem; font-weight: 600; margin: 8px 0 15px 0; }
+        
+        .qty-selector { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; background: #f8fafc; padding: 6px 12px; border-radius: 50px; border: 1px solid var(--border-color); }
+        .btn-qty { width: 32px; height: 32px; border-radius: 50%; border: none; background: white; color: var(--primary-dark); font-weight: 600; font-size: 1rem; cursor: pointer; box-shadow: var(--shadow-sm); transition: 0.2s; display: flex; align-items: center; justify-content: center; }
+        .btn-qty:active { transform: scale(0.9); background: var(--secondary-bg); }
+        .qty-display { font-weight: 600; font-size: 1rem; min-width: 30px; }
+        
+        .btn-order, .btn-cart-add { width: 100%; padding: 12px; border-radius: 14px; cursor: pointer; font-size: 0.95rem; font-weight: 600; border: none; transition: all 0.3s ease; outline: none; }
+        .btn-order { background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: var(--white); margin-bottom: 10px; box-shadow: 0 4px 12px rgba(80, 200, 120, 0.25); }
+        .btn-order:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(80, 200, 120, 0.35); }
+        .btn-order:active { transform: translateY(1px); }
+        
+        .btn-cart-add { background-color: transparent; color: var(--primary-dark); border: 2px solid var(--primary-color); }
+        .btn-cart-add:hover { background-color: var(--secondary-bg); }
+        .btn-cart-add:active { transform: scale(0.98); }
+        
+        footer { background: #1e293b; color: #94a3b8; text-align: center; padding: 30px 20px; font-size: 0.85rem; border-top: 1px solid #334155; }
+        
+        #customerNotificationArea { margin-bottom: 35px; animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 600px) {
+            .container { padding: 0 15px; }
+            .navbar { padding: 10px 0; }
+            .hero { padding: 35px 15px; border-radius: 0 0 30px 30px; margin-bottom: 30px; }
+            .hero h1 { font-size: 1.6rem; }
+            .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 40px; }
+            .product-card { padding: 12px; border-radius: 18px; }
+            .product-card h3 { font-size: 0.85rem; line-height: 1.3; height: 2.6em; overflow: hidden; margin-bottom: 5px; }
+            .price-tag { font-size: 1.15rem; margin: 5px 0 10px 0; }
+            .qty-selector { padding: 4px 8px; margin-bottom: 10px; }
+            .btn-qty { width: 28px; height: 28px; font-size: 0.9rem; }
+            .btn-order, .btn-cart-add { padding: 10px; font-size: 0.85rem; border-radius: 12px; }
+            .user-name { display: none; }
+            .btn-cart-nav { padding: 6px 12px; font-size: 0.8rem; }
+            .promo-badge-tag { top: 8px; left: 8px; padding: 2px 8px; font-size: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.replace('login.html');
+        }
+    </script>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color: var(--primary-color); font-size: 1.2rem;">เมนูผู้ใช้งาน</h2>
+            <span onclick="toggleMenu()" style="font-size: 1.8rem; cursor: pointer;">&times;</span>
+        </div>
+        <a href="User_History.html" class="sidebar-menu-item"><span>📋</span> ประวัติการสั่งซื้อ</a>
+        <a href="User_Promotions.html" class="sidebar-menu-item"><span>🎁</span> โปรโมชั่นพิเศษเพื่อคุณ</a>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+        <div class="sidebar-menu-item" onclick="window.logout()" style="color: var(--danger-color);"><span>🚪</span> ออกจากระบบ</div>
+    </div>
+
+    <nav class="navbar">
+        <div class="container nav-content">
+            <a href="home.html" class="logo">💧 <span>ธ.ไทวัง</span></a>
+            <div class="user-menu">
+                <a href="User_Order.html" class="btn-cart-nav" id="navCart">🛒 <span class="cart-badge" id="cartCount">0</span></a>
+                <a href="User_profile.html" style="text-decoration: none; display: flex; align-items: center;">
+                    <div style="width: 32px; height: 32px; border-radius: 50%; overflow: hidden; background: #e2e8f0; border: 2px solid var(--primary-color);">
+                        <img id="userAvatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <span class="user-name" id="displayUserName" style="color: var(--dark-text); font-size: 0.9rem; margin-left: 8px; font-weight: 500;">ผู้ใช้งาน</span>
+                </a>
+                <div class="menu-btn" onclick="toggleMenu()">☰</div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <h1 id="welcomeGreeting">ยินดีต้อนรับสู่ ธ.ไทวัง</h1>
+            <p>น้ำดื่มสะอาด มาตรฐานคุณภาพ บริการจัดส่งถึงหน้าบ้านคุณ</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="customerNotificationArea" style="display: none;">
+            <div style="background: #fef2f2; border: 2px solid var(--danger-color); padding: 25px; border-radius: 20px; position: relative; overflow: hidden; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.15);">
+                <div style="position: absolute; top: 0; left: 0; background: var(--danger-color); color: white; padding: 6px 18px; font-size: 0.8rem; border-bottom-right-radius: 16px; font-weight: 600; letter-spacing: 0.5px;">
+                    ⚠️ แจ้งเตือนด่วนจากพนักงาน
+                </div>
+                <div id="notifyContent" style="margin-top: 15px;"></div>
+                <div id="notifyActionArea"></div>
+            </div>
+        </div>
+
+        <h2 class="section-title">เลือกชมสินค้า</h2>
+        <div class="product-grid" id="product-display-area">
+            <p style="text-align: center; grid-column: 1/-1; color: #94a3b8; font-size: 1.1rem; padding: 40px 0;">กำลังโหลดข้อมูลสินค้า กรุณารอสักครู่...</p>
+        </div>
+    </div>
+
+    <footer><p>© 2026 ร้านน้ำดื่ม ธ.ไทวัง - บริการด้วยใจ มาตรฐานคุณภาพสูงสุด</p></footer>
+
+    <script type="module" src="script.js"></script>
+    <script>
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        window.changeQtyHome = (name, delta) => {
+            const el = document.getElementById(`qty-${name}`);
+            if (el) {
+                let current = parseInt(el.innerText);
+                current += delta;
+                if (current < 1) current = 1;
+                el.innerText = current;
+            }
+        };
+
+        window.buyNow = (name, price, imageUrl) => {
+            const qtyInput = document.getElementById(`qty-${name}`);
+            const qty = qtyInput ? parseInt(qtyInput.innerText) : 1;
+            window.addToCart(name, price, qty, imageUrl);
+            window.location.href = 'User_Order.html';
+        };
+
+        window.addWithQty = (name, price, imageUrl) => {
+            const qtyInput = document.getElementById(`qty-${name}`);
+            const qty = qtyInput ? parseInt(qtyInput.innerText) : 1;
+            window.addToCart(name, price, qty, imageUrl);
+            updateCartBadge();
+        };
+
+        function updateCartBadge() {
+            const cart = JSON.parse(localStorage.getItem('userCart')) || [];
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            const badge = document.getElementById('cartCount');
+            if (badge) badge.innerText = count;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const userName = localStorage.getItem('userName');
+            const userAvatar = localStorage.getItem('userAvatar');
+            if (userName) {
+                document.getElementById('displayUserName').innerText = userName;
+                document.getElementById('welcomeGreeting').innerText = `ยินดีต้อนรับคุณ ${userName}`;
+            }
+            if (userAvatar && userAvatar !== 'null') {
+                document.getElementById('userAvatar').src = userAvatar;
+            }
+            updateCartBadge();
+        });
+    </script>
+
+    <script type="module">
+        import { collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        function listenForDriverFines() {
+            const userPhone = localStorage.getItem('userPhone');
+            if (!userPhone) return;
+
+            const checkDb = setInterval(() => {
+                if (window.db) {
+                    clearInterval(checkDb);
+                    const q = query(collection(window.db, "orders"), where("customerPhone", "==", userPhone));
+                    onSnapshot(q, (snapshot) => {
+                        const notifArea = document.getElementById('customerNotificationArea');
+                        const notifyContent = document.getElementById('notifyContent');
+                        const actionArea = document.getElementById('notifyActionArea');
+                        let html = ''; let btnHtml = ''; let foundFine = false;
+
+                        if (!snapshot.empty) {
+                            snapshot.forEach((doc) => {
+                                const data = doc.data();
+                                const report = data.driverReport || {};
+                                const hasLostTank = data.lostTankQty > 0 || report.tanksLost > 0;
+                                const isFinePaid = data.finePaymentSlip || data.fineStatus === 'paid';
+
+                                if ((hasLostTank && !isFinePaid) || data.status === "pending_fine") {
+                                    foundFine = true;
+                                    const docId = doc.id; 
+                                    const fineAmount = data.lostTankFine || report.fineAmount || 0;
+                                    const tanksLost = data.lostTankQty || report.tanksLost || 0;
+
+                                    html += `
+                                        <div style="color: #b91c1c; font-size: 0.95rem; margin-bottom: 15px; border-bottom: 1px dashed #fecdd3; padding-bottom: 15px;">
+                                            <strong>⚠️ พนักงานพบบัญชีถังน้ำไม่ตรงตามระบบ</strong>
+                                            <div style="margin-top: 8px; background: white; padding: 12px; border-radius: 12px; border: 1px solid #fee2e2;">
+                                                <div style="display:flex; justify-content:space-between;"><span>ถังที่หาย:</span> <b>${tanksLost} ใบ</b></div>
+                                                <div style="display:flex; justify-content:space-between; color: #dc2626;"><span>ค่าปรับ:</span> <b>฿${fineAmount}</b></div>
+                                            </div>
+                                        </div>`;
+                                    btnHtml += `<button onclick="window.location.href='User_Payment.html?fineOnly=true&amount=${fineAmount}&orderId=${docId}'" style="width: 100%; background: var(--danger-color); color: white; border: none; padding: 14px; border-radius: 14px; font-weight: 600; cursor: pointer;">ชำระค่าปรับ (฿${fineAmount})</button>`;
+                                }
+                            });
+                        }
+                        if (foundFine) { notifyContent.innerHTML = html; actionArea.innerHTML = btnHtml; notifArea.style.display = 'block'; }
+                        else { notifArea.style.display = 'none'; }
+                    });
+                }
+            }, 500);
+        }
+        document.addEventListener('DOMContentLoaded', listenForDriverFines);
+    </script>
+</body>
+</html>

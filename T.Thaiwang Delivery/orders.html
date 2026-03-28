@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการรายการสั่งซื้อ | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #50C878; 
+            --primary-dark: #3dae63;
+            --dark-bg: #0f172a; 
+            --sidebar-bg: #1e293b;
+            --light-gray: #f8fafc;
+            --danger-color: #ef4444; 
+            --warning-color: #f59e0b; 
+            --info-color: #3b82f6;
+            --white: #ffffff; 
+            --border-color: #e2e8f0; 
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 15px rgba(0,0,0,0.03);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--light-gray); display: flex; min-height: 100vh; color: var(--text-main); }
+
+        /* --- Sidebar --- */
+        .sidebar { 
+            width: 260px; 
+            background-color: var(--sidebar-bg); 
+            color: white; 
+            padding: 20px 10px; 
+            position: fixed; 
+            height: 100%; 
+            z-index: 100; 
+            transition: all 0.3s ease; 
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .brand-logo-container {
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .main-logo { height: 65px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)); transition: transform 0.3s ease; }
+        .main-logo:hover { transform: scale(1.05); }
+
+        #notificationMenu { position: relative; background-color: rgba(255, 255, 255, 0.05); margin-bottom: 20px; border: 1px solid rgba(80, 200, 120, 0.3); }
+        .menu-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; margin: 15px 0 8px 12px; letter-spacing: 1.2px; font-weight: 600; }
+        
+        .menu-item { 
+            padding: 12px 15px; 
+            margin-bottom: 5px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            transition: all 0.2s ease; 
+            color: #cbd5e1; 
+            text-decoration: none; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            font-size: 0.95rem; 
+            font-weight: 500;
+        }
+        .menu-item:hover, .menu-item.active { background-color: rgba(80, 200, 120, 0.15); color: var(--primary-color); }
+        .sub-menu { padding-left: 5px; }
+
+        #bellBadge { display: none; position: absolute; top: -5px; left: 25px; background-color: var(--danger-color); color: white; border-radius: 50px; padding: 2px 7px; font-size: 10px; font-weight: bold; border: 2px solid var(--sidebar-bg); }
+
+        /* --- Main Content --- */
+        .main-content { flex: 1; margin-left: 260px; padding: 35px 40px; width: calc(100% - 260px); }
+        
+        .header-title { margin-bottom: 30px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; }
+        .header-title h1 { font-size: clamp(1.4rem, 4vw, 1.8rem); font-weight: 600; color: var(--dark-bg); display: flex; align-items: center; gap: 10px; }
+
+        /* --- Summary Cards --- */
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .summary-card { background: var(--white); padding: 20px 25px; border-radius: 20px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 18px; box-shadow: var(--shadow-sm); transition: 0.3s; }
+        .summary-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #cbd5e1; }
+        .summary-icon { width: 55px; height: 55px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .summary-info p { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 2px; }
+        .summary-info h3 { font-size: 1.6rem; font-weight: 700; color: var(--dark-bg); }
+
+        /* --- Control Bar --- */
+        .control-bar { 
+            background: var(--white); 
+            padding: 20px 25px; 
+            border-radius: 20px; 
+            margin-bottom: 25px; 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 15px; 
+            align-items: center; 
+            border: 1px solid var(--border-color); 
+            box-shadow: var(--shadow-sm); 
+        }
+        .search-box { flex: 1; min-width: 250px; position: relative; }
+        .search-box input { 
+            width: 100%; 
+            padding: 12px 15px 12px 45px; 
+            border-radius: 14px; 
+            border: 1px solid var(--border-color); 
+            outline: none; 
+            background: var(--light-gray); 
+            transition: all 0.3s ease; 
+            font-size: 0.95rem; 
+            color: var(--text-main);
+        }
+        .search-box input:focus { border-color: var(--primary-color); background: var(--white); box-shadow: 0 0 0 3px rgba(80, 200, 120, 0.1); }
+        .search-box::before { content: '🔍'; position: absolute; left: 18px; top: 50%; transform: translateY(-50%); font-size: 1rem; color: var(--text-muted); }
+        
+        .filter-select { 
+            padding: 12px 18px; 
+            border-radius: 14px; 
+            border: 1px solid var(--border-color); 
+            outline: none; 
+            font-size: 0.95rem; 
+            min-width: 200px; 
+            cursor: pointer; 
+            background: var(--light-gray); 
+            transition: 0.3s;
+            color: var(--text-main);
+        }
+
+        /* --- Status Tabs --- */
+        .status-tabs { 
+            display: flex; 
+            gap: 10px; 
+            margin: 0 auto 30px auto; 
+            background: var(--white); 
+            padding: 8px; 
+            border-radius: 20px; 
+            box-shadow: var(--shadow-md); 
+            width: fit-content; 
+            justify-content: center; 
+            border: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+        .tab { 
+            padding: 10px 20px; 
+            border-radius: 14px; 
+            cursor: pointer; 
+            font-weight: 500; 
+            transition: all 0.3s ease; 
+            color: var(--text-muted); 
+            font-size: 0.9rem; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+        }
+        .tab.active { background: var(--primary-color); color: white; box-shadow: 0 4px 12px rgba(80, 200, 120, 0.25); font-weight: 600; }
+        .tab-count { background: #e2e8f0; color: var(--text-muted); padding: 2px 8px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .tab.active .tab-count { background: rgba(255,255,255,0.25); color: white; }
+
+        /* --- Table --- */
+        .table-card { background: var(--white); border-radius: 20px; box-shadow: var(--shadow-sm); overflow: hidden; border: 1px solid var(--border-color); }
+        .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        
+        table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+        th { background-color: #f1f5f9; color: var(--text-muted); text-align: left; padding: 16px 20px; font-size: 0.8rem; text-transform: uppercase; border-bottom: 1px solid var(--border-color); letter-spacing: 0.5px; }
+        td { padding: 16px 20px; border-bottom: 1px solid var(--border-color); vertical-align: middle; font-size: 0.95rem; color: var(--text-main); }
+        tr:hover { background-color: #f8fafc; }
+
+        .zone-label { font-weight: 600; color: var(--dark-bg); display: block; font-size: 0.9rem; }
+        .driver-info { margin-top: 6px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 8px; font-weight: 500; }
+        .driver-assigned { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+        .driver-none { background: #fef2f2; color: #dc2626; border: 1px solid #fecdd3; }
+
+        .tank-badge { background: #fef2f2; color: #dc2626; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 500; border: 1px solid #fecdd3; display: inline-block; margin-top: 6px; }
+        .fine-badge { background: #fffbeb; color: #d97706; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 500; border: 1px solid #fde68a; display: inline-block; margin-top: 8px; }
+        .fine-badge.transfer { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+
+        .status-select { 
+            padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border-color); 
+            font-size: 0.85rem; font-weight: 600; cursor: pointer; width: 100%; outline: none; background: var(--light-gray);
+            -webkit-appearance: none; appearance: none;
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; padding-right: 30px;
+        }
+        
+        .status-pending { background-color: #fffbeb; color: #d97706; border-color: #fde68a; }
+        .status-packing { background-color: #f3e8ff; color: #7e22ce; border-color: #e9d5ff; } 
+        .status-shipping { background-color: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+        .status-completed { background-color: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+        
+        .btn-action { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--white); cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+        .btn-action:hover { background: #f1f5f9; transform: translateY(-2px); }
+
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); }
+        .modal-content { background: white; margin: 5vh auto; padding: 30px; border-radius: 24px; max-width: 500px; text-align: center; position: relative; animation: slideDown 0.3s ease; box-shadow: var(--shadow-lg); }
+        @keyframes slideDown { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); } 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); } }
+
+        @media (max-width: 850px) { 
+            .sidebar { width: 75px; padding: 15px 5px; }
+            .brand-logo-container { padding: 5px; margin-bottom: 15px; }
+            .main-logo { height: 35px; }
+            .menu-label, .sub-menu, .menu-item span:last-of-type { display: none; }
+            .menu-item { padding: 12px 0; justify-content: center; border-radius: 12px; }
+            .menu-item span:first-child { margin: 0; font-size: 1.2rem; }
+            #notificationMenu { justify-content: center; }
+            #bellBadge { top: -2px; right: 8px; left: auto; padding: 2px 5px; font-size: 9px; }
+            .main-content { margin-left: 75px; width: calc(100% - 75px); padding: 20px 15px; }
+            .header-title h1 { font-size: 1.35rem; }
+            .summary-grid { grid-template-columns: 1fr; gap: 15px; }
+            .control-bar { padding: 15px; flex-direction: column; align-items: stretch; }
+            .status-tabs { width: 100%; }
+            .tab { flex: 1; justify-content: center; padding: 10px; font-size: 0.8rem; }
+            th, td { padding: 12px 10px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand-logo-container">
+            <img src="logo.png" class="main-logo" alt="ธ.ไทวัง">
+        </div>
+        <a href="admin_notification.html" id="notificationMenu" class="menu-item" onclick="clearBadgeLocally()"><span>🔔</span> <span>การแจ้งเตือนระบบ</span><div id="bellBadge">0</div></a>
+        <a href="home.html" class="menu-item">🏠 <span>หน้าหลักเว็บไซต์</span></a>
+        
+        <p class="menu-label">ระบบบริหารจัดการ</p>
+        <div class="sub-menu">
+            <a href="admin.html" class="menu-item">📊 <span>แผงควบคุมหลัก</span></a>
+            <a href="products.html" class="menu-item">📦 <span>จัดการรายการสินค้า</span></a>
+            <a href="orders.html" class="menu-item active">🛒 <span>รายการคำสั่งซื้อ</span></a>
+            <a href="driver.html" class="menu-item">📋 <span>จัดการข้อมูลพนักงาน</span></a>
+            <a href="driver_dashboard.html" class="menu-item">🚚 <span>ระบบจัดส่ง (Driver)</span></a>
+            <a href="admin_users.html" class="menu-item">👥 <span>จัดการสมาชิก</span></a>
+            <a href="admin_promotions.html" class="menu-item">🎁 <span>ระบบจัดการโปรโมชั่น</span></a>
+        </div>
+
+        <p class="menu-label" style="margin-top:auto;">บัญชีและการตั้งค่า</p>
+        <a href="login.html" class="menu-item">🔑 <span>เปลี่ยนบัญชี</span></a>
+        <a href="#" class="menu-item" onclick="logout()" style="color: var(--danger-color);">🚪 <span>ออกจากระบบ</span></a>
+    </div>
+
+    <div class="main-content">
+        <div class="header-title">
+            <h1>📦 จัดการรายการสั่งซื้อสินค้า</h1>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card"><div class="summary-icon" style="background:#eff6ff; color:#3b82f6;">📦</div><div class="summary-info"><p>ออเดอร์ในวัน</p><h3 id="stat-total">0</h3></div></div>
+            <div class="summary-card"><div class="summary-icon" style="background:#fffbeb; color:#f59e0b;">⏳</div><div class="summary-info"><p>รอดำเนินการ</p><h3 id="stat-pending">0</h3></div></div>
+            <div class="summary-card"><div class="summary-icon" style="background:#f0fdf4; color:#10b981;">💰</div><div class="summary-info"><p>ยอดขายในวัน</p><h3 id="stat-revenue">฿0</h3></div></div>
+        </div>
+
+        <div class="control-bar">
+            <div class="search-box"><input type="text" id="orderSearch" placeholder="ค้นชื่อลูกค้า, เบอร์โทร..." onkeyup="filterOrders()"></div>
+            
+            <input type="date" id="filterDate" class="filter-select" onchange="filterOrders()" title="เลือกวันที่เพื่อดูออเดอร์">
+            
+            <select id="filterTambon" class="filter-select" onchange="filterOrders()">
+                <option value="all">📍 แสดงทุกพื้นที่ (จ.มุกดาหาร)</option>
+                <option value="เมืองมุกดาหาร">อ.เมืองมุกดาหาร</option>
+                <option value="คำชะอี">อ.คำชะอี</option>
+                <option value="นิคมคำสร้อย">อ.นิคมคำสร้อย</option>
+                <option value="ดอนตาล">อ.ดอนตาล</option>
+                <option value="ดงหลวง">อ.ดงหลวง</option>
+                <option value="หว้านใหญ่">อ.หว้านใหญ่</option>
+                <option value="หนองสูง">อ.หนองสูง</option>
+            </select>
+        </div>
+
+        <div class="status-tabs">
+            <div class="tab active" onclick="switchStatusTab('all')"><span>ทั้งหมด</span> <span class="tab-count" id="cnt-all">0</span></div>
+            <div class="tab" onclick="switchStatusTab('pending')"><span>รอดำเนินการ</span> <span class="tab-count" id="cnt-pending">0</span></div>
+            <div class="tab" onclick="switchStatusTab('packing')"><span>กำลังแพ็ค</span> <span class="tab-count" id="cnt-packing">0</span></div>
+            <div class="tab" onclick="switchStatusTab('shipping')"><span>กำลังส่ง</span> <span class="tab-count" id="cnt-shipping">0</span></div>
+            <div class="tab" onclick="switchStatusTab('completed')"><span>สำเร็จ</span> <span class="tab-count" id="cnt-completed">0</span></div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>วัน/เวลา</th>
+                            <th>ลูกค้า</th>
+                            <th>พื้นที่ / พนักงาน</th>
+                            <th>รายการสินค้า</th>
+                            <th>ยอดชำระ</th>
+                            <th style="width:180px;">สถานะ</th>
+                            <th style="width:120px;">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-order-list">
+                        <tr><td colspan="7" style="text-align:center; padding: 50px; color: var(--text-muted);">กำลังโหลดออเดอร์...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="slipModal" class="modal">
+        <div class="modal-content">
+            <span style="position:absolute; right:20px; top:15px; cursor:pointer; font-size: 1.5rem; color: var(--text-muted);" onclick="closeSlipModal()">✕</span>
+            <h3 style="margin-bottom:20px; color: var(--dark-bg); font-weight: 600;">สลิปการโอนเงิน</h3>
+            <img id="slip-img-full" src="" style="width:100%; border-radius:16px; box-shadow: var(--shadow-sm);">
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    <script type="module">
+        import { collection, query, orderBy, onSnapshot, doc, updateDoc, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        let allOrders = [];
+        let allDrivers = [];
+        let currentTab = 'all';
+
+        const cleanVal = (str) => {
+            if (!str || str === "undefined" || str === "null" || String(str).trim() === "") return "";
+            return str.toString().replace(/อำเภอ|อ\.|ตำบล|ต\./g, "").trim();
+        };
+
+        const checkDB = setInterval(() => {
+            if (window.db) { clearInterval(checkDB); loadData(); }
+        }, 500);
+
+        async function loadData() {
+            const driverSnap = await getDocs(collection(window.db, "drivers"));
+            allDrivers = driverSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+            const q = query(collection(window.db, "orders"), orderBy("createdAt", "desc"));
+            onSnapshot(q, (snapshot) => {
+                allOrders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                filterOrders(); 
+            });
+        }
+
+        window.switchStatusTab = (status) => {
+            currentTab = status;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            filterOrders();
+        };
+
+        window.filterOrders = () => {
+            const area = document.getElementById('filterTambon').value;
+            const search = document.getElementById('orderSearch').value.toLowerCase();
+            const dateStrFilter = document.getElementById('filterDate').value;
+
+            let filtered = allOrders;
+            
+            if (dateStrFilter) {
+                filtered = filtered.filter(o => {
+                    let d = o.createdAt?.toDate ? o.createdAt.toDate() : new Date(o.createdAt);
+                    let yy = d.getFullYear();
+                    let mm = String(d.getMonth() + 1).padStart(2, '0');
+                    let dd = String(d.getDate()).padStart(2, '0');
+                    return `${yy}-${mm}-${dd}` === dateStrFilter;
+                });
+            }
+
+            let pendingCount = 0; let revenue = 0;
+            let packingCount = 0; let shippingCount = 0; let completedCount = 0;
+            
+            filtered.forEach(o => {
+                if(o.status === 'pending') pendingCount++;
+                if(o.status === 'packing') packingCount++;
+                if(o.status === 'shipping') shippingCount++;
+                if(o.status === 'completed') {
+                    completedCount++;
+                    revenue += (parseFloat(o.totalPrice) || 0);
+                }
+            });
+
+            document.getElementById('stat-total').innerText = filtered.length;
+            document.getElementById('stat-pending').innerText = pendingCount;
+            document.getElementById('stat-revenue').innerText = '฿' + revenue.toLocaleString();
+            document.getElementById('cnt-all').innerText = filtered.length;
+            document.getElementById('cnt-pending').innerText = pendingCount;
+            document.getElementById('cnt-packing').innerText = packingCount;
+            document.getElementById('cnt-shipping').innerText = shippingCount;
+            document.getElementById('cnt-completed').innerText = completedCount;
+
+            if (currentTab !== 'all') filtered = filtered.filter(o => o.status === currentTab);
+            
+            if (area !== 'all') {
+                filtered = filtered.filter(o => {
+                    const oAmphoe = cleanVal(o.amphoe);
+                    const oTambon = cleanVal(o.tambon);
+                    return oAmphoe === area || oTambon === area || o.address?.includes(area);
+                });
+            }
+
+            if (search) {
+                filtered = filtered.filter(o => 
+                    o.customerName?.toLowerCase().includes(search) || 
+                    o.customerPhone?.includes(search)
+                );
+            }
+            renderTable(filtered);
+        };
+
+        async function updateTableTankBadges() {
+            const badges = document.querySelectorAll('.tank-count-placeholder');
+            for (let b of badges) {
+                const phone = b.getAttribute('data-phone');
+                if (typeof window.calculateUserTanks === 'function') {
+                    const count = await window.calculateUserTanks(phone);
+                    if (count > 0) {
+                        b.innerHTML = `<div class="tank-badge">📦 ค้าง: ${count} ใบ</div>`;
+                    } else {
+                        b.innerHTML = '';
+                    }
+                }
+            }
+        }
+
+        function renderTable(orders) {
+            const tbody = document.getElementById('admin-order-list');
+            if (orders.length === 0) { tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:50px; color:var(--text-muted);">ไม่พบข้อมูลออเดอร์</td></tr>`; return; }
+
+            tbody.innerHTML = orders.map(ord => {
+                const date = ord.createdAt ? (typeof ord.createdAt.toDate === 'function' ? ord.createdAt.toDate().toLocaleString('th-TH') : new Date(ord.createdAt).toLocaleString('th-TH')) : '-';
+                const itemsStr = ord.items ? ord.items.map(i => `<span style="display:block; margin-bottom:4px;">• ${i.name} <b>x${i.qty}</b></span>`).join('') : (ord.productName || '-');
+                
+                let tambon = cleanVal(ord.tambon);
+                let amphoe = cleanVal(ord.amphoe);
+
+                if (!tambon || !amphoe) {
+                    const tMatch = ord.address?.match(/(?:ตำบล|ต\.)\s?([^\s:]+)/);
+                    const aMatch = ord.address?.match(/(?:อำเภอ|อ\.)\s?([^\s:]+)/);
+                    if (tMatch && !tambon) tambon = cleanVal(tMatch[1]);
+                    if (aMatch && !amphoe) amphoe = cleanVal(aMatch[1]);
+                }
+
+                const matched = allDrivers.find(d => cleanVal(d.amphoe) === amphoe && (cleanVal(d.zone) === tambon || !d.zone));
+                const driverHTML = matched ? `<div class="driver-info driver-assigned">👤 ${matched.name}</div>` : `<div class="driver-info driver-none">⚠️ รอพนักงานพื้นที่</div>`;
+                
+                // 🌟 ส่วนที่เพิ่มใหม่: ดึงยอดส่วนลดโปรโมชั่น 🌟
+                const promoDiscount = parseFloat(ord.discountAmount) || 0;
+                const promoHTML = promoDiscount > 0 ? `<div style="color:#10b981; font-size:0.8rem; font-weight:600; margin-top:2px;">🎁 โปรโมชั่น: -฿${promoDiscount.toLocaleString()}</div>` : '';
+
+                const slipUrlToView = ord.slipURL || ord.paymentSlip || ord.finePaymentSlip;
+                const slipStyle = slipUrlToView ? 'background: #eff6ff; color: #3b82f6; border-color: #bfdbfe;' : '';
+                const slipBtn = slipUrlToView ? `<button class="btn-action" style="${slipStyle}" title="ดูสลิปโอนเงิน" onclick="viewSlip('${slipUrlToView}')">📄</button>` : '';
+
+                let fineHTML = '';
+                const tanksLostQty = ord.lostTankQty || (ord.driverReport ? ord.driverReport.tanksLost : 0);
+                const fineAmount = ord.lostTankFine || (ord.driverReport ? ord.driverReport.fineAmount : 0);
+
+                if (tanksLostQty > 0) {
+                    const isPaid = ord.paymentSlip || ord.finePaymentSlip || (ord.paymentStatus && ord.paymentStatus.includes('เรียบร้อย'));
+                    const isCod = ord.paymentMethod && ord.paymentMethod.includes('ปลายทาง');
+
+                    if (isPaid) {
+                        fineHTML = `<div class="fine-badge transfer" style="background:#f0fdf4; color:#10b981; border-color:#bbf7d0; margin-top:8px;">✅ จ่ายค่าปรับ (หาย ${tanksLostQty})</div>`;
+                    } else if (isCod) {
+                        fineHTML = `
+                            <div style="margin-top: 8px; padding: 10px; background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 12px; animation: pulse-red 2.5s infinite;">
+                                <div style="color: #d97706; font-weight: 700; font-size: 0.8rem;">🚨 รอเก็บเงินสดค่าถัง: ฿${fineAmount}</div>
+                                <div style="color: #64748b; font-size: 0.75rem;">(ถังหาย/ชำรุด ${tanksLostQty} ใบ)</div>
+                            </div>
+                        `;
+                    } else {
+                        fineHTML = `
+                            <div style="margin-top: 8px; padding: 10px; background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 12px; animation: pulse-red 2s infinite;">
+                                <div style="color: #e11d48; font-weight: 700; font-size: 0.8rem;">🚨 มีแจ้งถังหาย: ${tanksLostQty} ใบ</div>
+                                <div style="color: #64748b; font-size: 0.75rem;">ยอดปรับ: ฿${fineAmount}</div>
+                            </div>
+                        `;
+                    }
+                } else if (ord.status === 'pending_fine') {
+                    fineHTML = `<div class="fine-badge" style="margin-top:8px;">⚠️ รอชำระค่าปรับ</div>`;
+                }
+
+                return `
+                    <tr>
+                        <td style="font-size:0.85rem; color:var(--text-muted);">${date}</td>
+                        <td>
+                            <strong style="color:var(--dark-bg); font-size:1.05rem;">${ord.customerName}</strong><br>
+                            <span style="color:var(--text-muted); font-size:0.85rem;">${ord.customerPhone}</span><br>
+                            <div class="tank-count-placeholder" data-phone="${ord.customerPhone}"></div>
+                        </td>
+                        <td>
+                            <span class="zone-label">ต.${tambon || '-'} อ.${amphoe || '-'}</span>
+                            ${driverHTML}
+                        </td>
+                        <td style="font-size:0.9rem; color:var(--text-main);">${itemsStr}</td>
+                        <td>
+                            <strong style="color:var(--primary-dark); font-size:1.1rem;">฿${(ord.totalPrice || 0).toLocaleString()}</strong><br>
+                            <span style="color:var(--info-color); font-size:0.85rem; font-weight:500;">${ord.paymentMethod || 'เงินสด'}</span>
+                            ${promoHTML}
+                            <br>
+                            ${fineHTML}
+                        </td>
+                        <td>
+                            <select onchange="updateStatus('${ord.id}', this.value)" class="status-select status-${ord.status}">
+                                <option value="pending" ${ord.status==='pending'?'selected':''}>⏳ รอดำเนินการ</option>
+                                <option value="packing" ${ord.status==='packing'?'selected':''}>📦 กำลังแพ็คออเดอร์</option>
+                                <option value="shipping" ${ord.status==='shipping'?'selected':''}>🚚 กำลังจัดส่ง</option>
+                                <option value="completed" ${ord.status==='completed'?'selected':''}>✅ สำเร็จแล้ว</option>
+                            </select>
+                        </td>
+                        <td>
+                            <div style="display:flex; gap:8px;">
+                                ${slipBtn}
+                                <button class="btn-action" title="ลบออเดอร์" onclick="deleteOrder('${ord.id}')" style="color:var(--danger-color)">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            updateTableTankBadges();
+        }
+
+        window.updateStatus = async (id, status) => { try { await updateDoc(doc(window.db, "orders", id), { status }); } catch (e) { alert(e.message); } };
+        window.deleteOrder = async (id) => { if(confirm('ยืนยันการลบออเดอร์นี้? ข้อมูลจะไม่สามารถกู้คืนได้')) { try { await deleteDoc(doc(window.db, "orders", id)); } catch (e) { alert(e.message); } } };
+        window.viewSlip = (url) => { document.getElementById('slip-img-full').src = url; document.getElementById('slipModal').style.display = "block"; };
+        window.closeSlipModal = () => document.getElementById('slipModal').style.display = "none";
+        window.logout = () => { localStorage.clear(); window.location.href = 'login.html'; };
+        window.clearBadgeLocally = () => { localStorage.setItem('admin_notify_count', '0'); const b = document.getElementById('bellBadge'); if(b){b.style.display='none'; b.innerText='0';} };
+    </script>
+</body>
+</html>

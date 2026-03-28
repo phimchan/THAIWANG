@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการรายการสินค้า | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #50C878; 
+            --primary-dark: #3dae63;
+            --dark-bg: #0f172a; 
+            --sidebar-bg: #1e293b;
+            --light-bg: #f8fafc;
+            --white: #ffffff;
+            --danger-color: #ef4444; 
+            --warning-color: #f59e0b; 
+            --info-color: #3b82f6;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 15px rgba(0,0,0,0.03);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--light-bg); display: flex; min-height: 100vh; color: var(--text-main); }
+
+        /* --- Sidebar --- */
+        .sidebar { 
+            width: 260px; 
+            background-color: var(--sidebar-bg); 
+            color: white; 
+            padding: 20px 10px; 
+            position: fixed; 
+            height: 100%; 
+            z-index: 100; 
+            transition: all 0.3s ease; 
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .brand-logo-container {
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .main-logo { height: 65px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)); transition: transform 0.3s ease; }
+        .main-logo:hover { transform: scale(1.05); }
+
+        #notificationMenu { position: relative; background-color: rgba(255, 255, 255, 0.05); margin-bottom: 20px; border: 1px solid rgba(80, 200, 120, 0.3); }
+        .menu-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; margin: 15px 0 8px 12px; letter-spacing: 1.2px; font-weight: 600; }
+        
+        .menu-item { 
+            padding: 12px 15px; 
+            margin-bottom: 5px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            transition: all 0.2s ease; 
+            color: #cbd5e1; 
+            text-decoration: none; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            font-size: 0.95rem; 
+            font-weight: 500;
+        }
+        .menu-item:hover, .menu-item.active { background-color: rgba(80, 200, 120, 0.15); color: var(--primary-color); }
+        .sub-menu { padding-left: 5px; }
+
+        #bellBadge { display: none; position: absolute; top: -5px; left: 25px; background-color: var(--danger-color); color: white; border-radius: 50px; padding: 2px 7px; font-size: 10px; font-weight: bold; border: 2px solid var(--sidebar-bg); }
+
+        /* --- Main Content Area --- */
+        .main-content { flex: 1; margin-left: 260px; padding: 35px 40px; width: calc(100% - 260px); }
+        
+        .header-title { margin-bottom: 30px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; }
+        .header-title h1 { color: var(--dark-bg); font-weight: 600; font-size: clamp(1.4rem, 4vw, 1.8rem); display: flex; align-items: center; gap: 10px; }
+        .header-title p { color: var(--text-muted); font-size: 0.95rem; margin-top: 5px; }
+
+        /* --- Form Card --- */
+        .form-card { 
+            background: var(--white); 
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: var(--shadow-md); 
+            margin-bottom: 35px; 
+            border: 1px solid var(--border-color); 
+            scroll-margin-top: 100px; 
+        }
+        #form-mode-title { font-weight: 600; font-size: 1.15rem; color: var(--dark-bg); margin-bottom: 20px; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 0.9rem; font-weight: 500; color: var(--text-muted); }
+        .form-group input, .form-group select { 
+            width: 100%; 
+            padding: 12px 15px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 12px; 
+            outline: none; 
+            background: var(--light-bg); 
+            transition: all 0.3s ease; 
+            font-size: 0.95rem; 
+            color: var(--text-main);
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary-color); background: var(--white); box-shadow: 0 0 0 3px rgba(80, 200, 120, 0.1); }
+        
+        .form-row { display: flex; gap: 20px; flex-wrap: wrap; }
+        .form-row .form-group { flex: 1; min-width: 200px; margin-bottom: 0; }
+
+        .btn-submit { 
+            background-color: var(--primary-color); 
+            color: white; 
+            border: none; 
+            padding: 14px 20px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            width: 100%; 
+            transition: all 0.3s ease; 
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(80, 200, 120, 0.2); 
+            margin-top: 10px;
+        }
+        .btn-submit:hover { background-color: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 6px 15px rgba(80, 200, 120, 0.3); }
+        .btn-submit:active { transform: translateY(1px); }
+
+        #cancelEditBtn { background: #94a3b8; box-shadow: 0 4px 12px rgba(100, 116, 139, 0.2); }
+        #cancelEditBtn:hover { background: #64748b; }
+
+        /* Search Input */
+        #pSearch { 
+            width: 100%; 
+            padding: 14px 15px 14px 40px; 
+            border-radius: 14px; 
+            border: 1px solid var(--border-color); 
+            background: var(--light-bg); 
+            margin-bottom: 20px; 
+            font-size: 0.95rem; 
+            transition: all 0.3s ease;
+            outline: none;
+            color: var(--text-main);
+        }
+        #pSearch:focus { border-color: var(--primary-color); background: var(--white); box-shadow: 0 0 0 3px rgba(80, 200, 120, 0.1); }
+        
+        .search-wrapper { position: relative; }
+        .search-wrapper::before { content: '🔍'; position: absolute; left: 15px; top: 14px; font-size: 0.9rem; color: var(--text-muted); z-index: 1; }
+
+        /* --- Table Style --- */
+        .table-container { border-radius: 16px; overflow: hidden; border: 1px solid var(--border-color); background: var(--white); box-shadow: var(--shadow-sm); }
+        .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { background-color: #f1f5f9; color: var(--text-muted); text-align: left; padding: 15px 20px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border-color); }
+        td { padding: 15px 20px; border-bottom: 1px solid var(--border-color); vertical-align: middle; font-size: 0.95rem; }
+        tr:hover { background-color: #f8fafc; }
+        
+        .img-preview { width: 50px; height: 50px; object-fit: cover; border-radius: 10px; background: #f1f5f9; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); }
+        
+        .action-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+        .btn-edit { color: var(--warning-color); background: #fffbeb; border: 1px solid #fde68a; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 500; transition: 0.2s; }
+        .btn-edit:hover { background: var(--warning-color); color: white; }
+        
+        .btn-delete { color: var(--danger-color); background: #fef2f2; border: 1px solid #fecdd3; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 500; transition: 0.2s; }
+        .btn-delete:hover { background: var(--danger-color); color: white; }
+
+        /* --- Responsive Mobile Styles --- */
+        @media (max-width: 850px) { 
+            .sidebar { width: 75px; padding: 15px 5px; }
+            .brand-logo-container { padding: 5px; margin-bottom: 15px; }
+            .main-logo { height: 35px; }
+            .menu-label { display: none; }
+            .sub-menu { padding-left: 0; }
+            .menu-item { padding: 12px 0; justify-content: center; border-radius: 12px; }
+            .menu-item span:last-of-type { display: none; } 
+            .menu-item span:first-child { margin: 0; font-size: 1.2rem; }
+            #notificationMenu { justify-content: center; }
+            #bellBadge { top: -2px; right: 8px; left: auto; padding: 2px 5px; font-size: 9px; }
+
+            .main-content { margin-left: 75px; width: calc(100% - 75px); padding: 20px 15px; }
+            
+            .header-title { padding-bottom: 15px; margin-bottom: 20px; }
+            .header-title h1 { font-size: 1.4rem; }
+            
+            .form-card { padding: 20px 15px; border-radius: 16px; margin-bottom: 25px; }
+            .form-row { flex-direction: column; gap: 15px; }
+            .form-row .form-group { width: 100%; margin-bottom: 0; }
+            .btn-submit { padding: 14px; font-size: 0.95rem; }
+
+            th, td { padding: 12px 10px; font-size: 0.85rem; }
+            .action-btns { flex-direction: column; gap: 5px; }
+            .btn-edit, .btn-delete { padding: 6px 10px; font-size: 0.75rem; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand-logo-container">
+            <img src="logo.png" alt="ธ.ไทวัง" class="main-logo">
+        </div>
+        
+        <a href="admin_notification.html" id="notificationMenu" class="menu-item" onclick="clearBadgeLocally()">
+            <span>🔔</span> <span>การแจ้งเตือนระบบ</span>
+            <div id="bellBadge">0</div>
+        </a>
+
+        <a href="home.html" class="menu-item">🏠 <span>หน้าหลักเว็บไซต์</span></a>
+        
+        <p class="menu-label">ระบบบริหารจัดการ</p>
+        <div class="sub-menu">
+            <a href="admin.html" class="menu-item">📊 <span>แผงควบคุมหลัก</span></a>
+            <a href="products.html" class="menu-item active">📦 <span>จัดการรายการสินค้า</span></a>
+            <a href="orders.html" class="menu-item" onclick="clearBadgeLocally()">🛒 <span>รายการคำสั่งซื้อ</span></a>
+            <a href="driver.html" class="menu-item">📋 <span>จัดการข้อมูลพนักงาน</span></a>
+            <a href="driver_dashboard.html" class="menu-item">🚚 <span>ระบบจัดส่ง (Driver)</span></a>
+            <a href="admin_users.html" class="menu-item">👥 <span>จัดการสมาชิก</span></a>
+            <a href="admin_promotions.html" class="menu-item">🎁 <span>ระบบจัดการโปรโมชั่น</span></a>
+        </div>
+        
+        <p class="menu-label" style="margin-top:auto;">บัญชีและการตั้งค่า</p>
+        <a href="login.html" class="menu-item">🔑 <span>เปลี่ยนบัญชี</span></a>
+        <a href="#" class="menu-item" onclick="logout()" style="color: var(--danger-color);">🚪 <span>ออกจากระบบ</span></a>
+    </div>
+
+    <div class="main-content">
+        <div class="header-title">
+            <h1>📦 จัดการข้อมูลสินค้า</h1>
+            <p>เพิ่ม แก้ไข หรืออัปเดตรายการผลิตภัณฑ์น้ำดื่ม ธ.ไทวัง</p>
+        </div>
+
+        <div class="form-card">
+            <h3 id="form-mode-title">➕ เพิ่มสินค้าใหม่</h3>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label for="pName">ชื่อรายการสินค้า</label>
+                    <input type="text" id="pName" placeholder="ระบุชื่อสินค้า" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pPrice">ราคาสินค้า (บาท)</label>
+                        <input type="number" id="pPrice" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pCategory">หมวดหมู่ผลิตภัณฑ์</label>
+                        <select id="pCategory" required>
+                            <option value="bottle">แบบขวด (ซื้อขาด)</option>
+                            <option value="tank_rent">แบบถัง (ยืม/มัดจำ)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 20px;">
+                    <label for="pImageURL">ที่อยู่ลิงก์รูปภาพ (URL)</label>
+                    <input type="url" id="pImageURL" placeholder="https://example.com/image.jpg" required>
+                </div>
+                <button type="submit" class="btn-submit" id="submitBtn">บันทึกข้อมูลสินค้า</button>
+                <button type="button" id="cancelEditBtn" style="display:none;" class="btn-submit">ยกเลิกการแก้ไข</button>
+            </form>
+        </div>
+
+        <div class="form-card">
+            <h3 style="margin-bottom: 15px; color: var(--dark-bg); font-size: 1.15rem;">🗂️ รายการสินค้าทั้งหมด</h3>
+            <div class="search-wrapper">
+                <input type="text" id="pSearch" placeholder="ค้นหาสินค้าในคลัง...">
+            </div>
+            
+            <div class="table-container">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 80px; text-align: center;">รูป</th>
+                                <th>ชื่อและหมวดหมู่</th>
+                                <th style="width: 120px;">ราคา</th>
+                                <th style="width: 180px; text-align: center;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-product-list">
+                            <tr><td colspan="4" style="text-align:center; padding: 40px; color: var(--text-muted);">กำลังเรียกดูข้อมูล...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    
+    <script>
+        window.clearBadgeLocally = function() {
+            localStorage.setItem('admin_notify_count', '0');
+            const badge = document.getElementById('bellBadge');
+            if(badge) { badge.style.display = 'none'; badge.innerText = '0'; }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedCount = parseInt(localStorage.getItem('admin_notify_count') || '0');
+            const badge = document.getElementById('bellBadge');
+            if (savedCount > 0 && badge) {
+                badge.innerText = savedCount;
+                badge.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

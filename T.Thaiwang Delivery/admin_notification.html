@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>การแจ้งเตือนระบบ | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary-color: #50C878; 
+            --primary-dark: #3dae63;
+            --dark-bg: #1a253a; 
+            --light-bg: #f8fafc; 
+            --white: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --danger-color: #ef4444;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 15px rgba(0,0,0,0.03);
+            --shadow-hover: 0 10px 25px rgba(0,0,0,0.08);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--light-bg); color: var(--text-main); line-height: 1.5; }
+
+        .container { max-width: 850px; margin: 0 auto; padding: 30px 15px 50px 15px; }
+
+        /* --- Header --- */
+        .nav-header { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            margin-bottom: 30px; 
+            padding-bottom: 20px; 
+            border-bottom: 1px solid var(--border-color); 
+        }
+        .nav-header h1 { 
+            font-size: clamp(1.3rem, 4vw, 1.6rem); 
+            font-weight: 600; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            color: var(--dark-bg);
+        }
+        
+        .btn-back { 
+            text-decoration: none; 
+            color: var(--text-main); 
+            font-weight: 500; 
+            background: var(--white); 
+            padding: 8px 16px; 
+            border-radius: 12px; 
+            box-shadow: var(--shadow-sm); 
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border-color);
+        }
+        .btn-back:hover { transform: translateX(-3px); background: #f1f5f9; }
+
+        /* --- Notification Card --- */
+        .notification-card { 
+            background: var(--white); 
+            border-radius: 20px; 
+            padding: 20px 25px; 
+            box-shadow: var(--shadow-md); 
+            margin-bottom: 20px; 
+            border-left: 6px solid var(--primary-color); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            transition: all 0.3s ease;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+        .notification-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+        
+        /* 🌟 ป้ายไฟกะพริบสำหรับออเดอร์ใหม่ 🌟 */
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .status-new {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: var(--danger-color);
+            color: white;
+            font-size: 0.8rem;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            border: none;
+            letter-spacing: 0.5px;
+            animation: pulse-red 1.5s infinite; /* เรียกใช้ Animation */
+        }
+
+        .order-info { flex: 1; padding-right: 20px; }
+        .order-info h3 { 
+            color: var(--primary-color); 
+            margin-bottom: 12px; 
+            font-weight: 600; 
+            font-size: 1.1rem; 
+        }
+        
+        .order-details { display: grid; gap: 8px; }
+        .order-details p { 
+            color: var(--text-muted); 
+            font-size: 0.9rem; 
+            display: flex; 
+            align-items: flex-start; 
+            gap: 10px; 
+        }
+        .order-details p span:first-child { font-size: 1rem; margin-top: -1px; }
+        .order-details b { color: var(--text-main); font-weight: 500; white-space: nowrap; }
+
+        .btn-view { 
+            background: var(--primary-color); 
+            color: var(--white); 
+            text-decoration: none; 
+            padding: 10px 24px; 
+            border-radius: 12px; 
+            font-weight: 600; 
+            font-size: 0.9rem; 
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(80, 200, 120, 0.25);
+            white-space: nowrap;
+            text-align: center;
+        }
+        .btn-view:hover { background: var(--primary-dark); transform: scale(1.03); }
+        .btn-view:active { transform: scale(0.98); }
+
+        #empty-msg { text-align: center; color: var(--text-muted); margin-top: 60px; font-size: 1.05rem; background: var(--white); padding: 40px; border-radius: 20px; border: 1px dashed #cbd5e1; }
+
+        /* --- Responsive Mobile Styles --- */
+        @media (max-width: 650px) {
+            .container { padding: 20px 12px; }
+            .nav-header { margin-bottom: 20px; padding-bottom: 15px; flex-direction: column; align-items: flex-start; gap: 15px; }
+            .btn-back { align-self: flex-start; padding: 8px 14px; font-size: 0.85rem; }
+            
+            .notification-card { 
+                flex-direction: column; 
+                align-items: stretch; 
+                padding: 20px 15px; 
+                border-radius: 16px;
+                padding-top: 55px; /* ขยับพื้นที่ให้ป้าย Badge */
+            }
+            .order-info { padding-right: 0; margin-bottom: 15px; }
+            .status-new { top: 15px; right: auto; left: 15px; }
+            
+            .order-details p { font-size: 0.85rem; }
+            .btn-view { width: 100%; padding: 12px; font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="adminNotifySound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+
+    <div class="container">
+        <div class="nav-header">
+            <h1>🔔 รายการแจ้งเตือนล่าสุด</h1>
+            <a href="admin.html" class="btn-back"><span>←</span> กลับสู่แผงควบคุม</a>
+        </div>
+
+        <div id="notification-list">
+            <p id="empty-msg">ระบบกำลังดำเนินการเรียกดูข้อมูล...</p>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    
+    <script type="module">
+        import { collection, query, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const checkDB = setInterval(() => {
+            if (window.db) {
+                clearInterval(checkDB);
+                initNotification();
+            }
+        }, 500);
+
+        function initNotification() {
+            const listArea = document.getElementById('notification-list');
+            
+            const q = query(
+                collection(window.db, "orders"), 
+                orderBy("createdAt", "desc"), 
+                limit(20)
+            );
+
+            // 🌟 ตัวแปรดักเสียงรัวๆ ตอนโหลดครั้งแรก 🌟
+            let isFirstLoad = true;
+
+            onSnapshot(q, (snapshot) => {
+                
+                // 🌟 ระบบเล่นเสียงเมื่อมีออเดอร์ใหม่ 🌟
+                if (!isFirstLoad) {
+                    let hasNewPendingOrder = false;
+                    snapshot.docChanges().forEach((change) => {
+                        if (change.type === "added") {
+                            const newOrd = change.doc.data();
+                            if (newOrd.status === 'pending' || newOrd.status === 'paid') {
+                                hasNewPendingOrder = true;
+                            }
+                        }
+                    });
+
+                    // เล่นเสียงติ๊ง!
+                    if (hasNewPendingOrder) {
+                        const sound = document.getElementById('adminNotifySound');
+                        if (sound) {
+                            sound.currentTime = 0;
+                            sound.play().catch(e => console.log("รอแอดมินคลิกที่หน้าจอก่อนถึงจะมีเสียง (Auto-play policy)"));
+                        }
+                    }
+                }
+                isFirstLoad = false;
+
+                if (snapshot.empty) {
+                    listArea.innerHTML = '<div id="empty-msg">ขณะนี้ยังไม่มีรายการสั่งซื้อใหม่ในระบบ</div>';
+                    updateBadgeCount(0);
+                    return;
+                }
+
+                let html = '';
+                let pendingCount = 0; 
+
+                snapshot.forEach((doc) => {
+                    try {
+                        const ord = doc.data();
+                        const status = ord.status || 'pending';
+                        
+                        if (status === 'pending') pendingCount++;
+
+                        let borderStyle = 'border-left: 6px solid #50C878; opacity: 0.8;';
+                        let statusBadge = '';
+
+                        // 🌟 เปลี่ยนดีไซน์ป้ายกำกับให้เตะตาขึ้น 🌟
+                        if (status === 'pending') {
+                            borderStyle = 'border-left: 6px solid #ef4444;';
+                            statusBadge = '<span class="status-new">🆕 ออเดอร์ใหม่!</span>';
+                        } 
+
+                        let dateStr = '-';
+                        if (ord.createdAt) {
+                            if (typeof ord.createdAt.toDate === 'function') {
+                                dateStr = ord.createdAt.toDate().toLocaleString('th-TH', {
+                                    year: 'numeric', month: 'long', day: 'numeric',
+                                    hour: '2-digit', minute: '2-digit'
+                                });
+                            } else {
+                                dateStr = new Date(ord.createdAt).toLocaleString('th-TH', {
+                                    year: 'numeric', month: 'long', day: 'numeric',
+                                    hour: '2-digit', minute: '2-digit'
+                                });
+                            }
+                        }
+
+                        let displayProduct = '';
+                        if (ord.items && Array.isArray(ord.items)) {
+                            displayProduct = ord.items.map(item => `${item.name} (${item.qty})`).join(', ');
+                        } else {
+                            displayProduct = ord.productName || 'ไม่ระบุสินค้า';
+                        }
+                        
+                        const fullAddress = ord.address || 'ลูกค้าไม่ระบุที่อยู่';
+
+                        let fineHTML = '';
+                        if (ord.lostTankFine && ord.lostTankFine > 0) {
+                            fineHTML = `
+                                <div style="margin-top: 8px; display: inline-block; padding: 4px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 500; line-height: 1.4;
+                                    ${(ord.paymentMethod === 'เก็บเงินปลายทาง' || ord.paymentMethod === 'เงินสด') 
+                                        ? 'background: #fff5f5; color: #e74c3c; border: 1px solid #fecdd3;' 
+                                        : 'background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0;'}">
+                                    ${(ord.paymentMethod === 'เก็บเงินปลายทาง' || ord.paymentMethod === 'เงินสด')
+                                        ? '⚠️ ออเดอร์นี้รวมค่าปรับถังแล้ว (เก็บเงินสดหน้าบ้าน)'
+                                        : '✅ ออเดอร์นี้รวมค่าปรับถังแล้ว (ลูกค้าโอนชำระมาแล้ว)'}
+                                </div>
+                            `;
+                        }
+
+                        html += `
+                            <div class="notification-card" style="${borderStyle}">
+                                ${statusBadge}
+                                <div class="order-info">
+                                    <h3>ลูกค้า: คุณ ${ord.customerName || 'ไม่ระบุชื่อ'}</h3>
+                                    <div class="order-details">
+                                        <p><span>📅</span> <b>เวลาที่สั่ง:</b> <span>${dateStr}</span></p>
+                                        <p><span>📦</span> <b>สินค้า:</b> <span>${displayProduct}</span></p>
+                                        <p><span>📍</span> <b>สถานที่จัดส่ง:</b> <span>${fullAddress}</span></p>
+                                        <div style="margin-top: 6px;">
+                                            <p style="align-items: center;">
+                                                <span>💰</span> <b>ยอดรวม:</b> 
+                                                <span style="color: var(--primary-color); font-weight: 600; font-size: 1.15rem; margin-left: 5px;">฿${parseFloat(ord.totalPrice || 0).toLocaleString()}</span>
+                                            </p>
+                                            ${fineHTML}
+                                        </div>
+                                    </div>
+                                </div>
+                                <a href="orders.html" class="btn-view">ไปที่หน้าจัดการ</a>
+                            </div>
+                        `;
+                    } catch (err) {
+                        console.warn("Error processing doc:", err);
+                    }
+                });
+                
+                listArea.innerHTML = html;
+                updateBadgeCount(pendingCount);
+                
+            }, (error) => {
+                console.error("Error fetching orders:", error);
+                listArea.innerHTML = '<div id="empty-msg" style="color: #ef4444; border-color: #fecdd3; background: #fef2f2;">เกิดข้อผิดพลาดในการเชื่อมต่อข้อมูล</div>';
+            });
+        }
+
+        function updateBadgeCount(count) {
+            localStorage.setItem('admin_notify_count', count.toString());
+            window.dispatchEvent(new Event('storage'));
+        }
+    </script>
+</body>
+</html>

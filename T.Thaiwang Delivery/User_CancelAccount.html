@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แจ้งยกเลิกบริการถาวร | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --danger-color: #ff4757;
+            --dark-bg: #2c3e50;
+            --light-gray: #f4f7f6;
+            --white: #ffffff;
+            --primary-color: #50C878;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-color: var(--light-gray); display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+
+        .cancel-card {
+            background: var(--white);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .icon-box {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+        }
+
+        h2 { color: var(--dark-bg); margin-bottom: 15px; font-weight: 600; }
+        p.main-desc { color: #666; margin-bottom: 25px; line-height: 1.6; font-size: 0.95rem; }
+
+        .warning-box {
+            background: #fff5f5;
+            border: 1px solid #fed7d7;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .warning-title {
+            display: block;
+            font-weight: 600;
+            color: #c53030;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .warning-box ul {
+            margin-left: 20px;
+            font-size: 0.9rem;
+            color: #4a5568;
+        }
+
+        .warning-box li {
+            margin-bottom: 5px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            margin-bottom: 30px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 10px;
+            transition: background 0.2s;
+        }
+
+        .checkbox-group:hover { background: #f8f9fa; }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-confirm-delete {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .btn-confirm-delete.active { opacity: 1; pointer-events: auto; }
+        .btn-confirm-delete:hover { background-color: #ff2e44; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3); }
+
+        .btn-home {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            padding: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+        .btn-home:hover { opacity: 0.8; text-decoration: underline; }
+    </style>
+</head>
+
+<body>
+
+    <div class="cancel-card">
+        <div class="icon-box">👋</div>
+        <h2>แจ้งยกเลิกการใช้บริการถาวร</h2>
+        <p class="main-desc">หากท่านดำเนินการยกเลิกบริการ ข้อมูลทั้งหมดในบัญชีผู้ใช้งานของท่านจะถูกลบออกจากระบบของ ธ.ไทวัง และไม่สามารถเรียกคืนข้อมูลได้ในภายหลัง</p>
+
+        <div class="warning-box">
+            <span class="warning-title">⚠️ รายละเอียดการดำเนินการ:</span>
+            <ul>
+                <li>ข้อมูลประวัติการสั่งซื้อทั้งหมดจะถูกลบถาวร</li>
+                <li>พิกัดตำแหน่งและข้อมูลที่อยู่ที่บันทึกไว้จะถูกลบ</li>
+                <li>ท่านจะไม่สามารถเข้าสู่ระบบด้วยบัญชีผู้ใช้งานนี้ได้อีก</li>
+            </ul>
+        </div>
+
+        <label class="checkbox-group">
+            <input type="checkbox" id="confirmCheck" onchange="toggleButton()" style="width: 18px; height: 18px; accent-color: var(--danger-color);">
+            <span style="font-size: 0.9rem; color: var(--dark-bg); font-weight: 500;">ข้าพเจ้ายอมรับว่าการดำเนินการนี้ไม่สามารถย้อนกลับได้</span>
+        </label>
+
+        <div class="btn-group">
+            <button id="deleteBtn" class="btn-confirm-delete" onclick="handlePermanentDelete()">ยืนยันการยกเลิกบริการถาวร</button>
+            <a href="home.html" class="btn-home">ย้อนกลับสู่หน้าหลัก</a>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    <script type="module">
+        import { doc, deleteDoc, query, collection, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // ฟังก์ชันเปิด/ปิดปุ่มตามสถานะ Checkbox
+        window.toggleButton = () => {
+            const isChecked = document.getElementById('confirmCheck').checked;
+            const btn = document.getElementById('deleteBtn');
+            if(isChecked) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        };
+
+        // ฟังก์ชันลบข้อมูลถาวร
+        window.handlePermanentDelete = async () => {
+            const userPhone = localStorage.getItem('userPhone');
+            const db = window.db;
+
+            if(!userPhone || !db) {
+                alert("ขออภัย เกิดข้อผิดพลาดในการยืนยันตัวตนสมาชิก");
+                return;
+            }
+
+            if(confirm("ยืนยันการลบบัญชีผู้ใช้งานและข้อมูลทั้งหมดอย่างถาวรใช่หรือไม่? หากดำเนินการแล้วจะไม่สามารถแก้ไขได้")) {
+                try {
+                    // 1. ค้นหา ID ของผู้ใช้จากหมายเลขโทรศัพท์
+                    const q = query(collection(db, "users"), where("phone", "==", userPhone));
+                    const querySnapshot = await getDocs(q);
+                    
+                    if (!querySnapshot.empty) {
+                        const userDocId = querySnapshot.docs[0].id;
+                        
+                        // 2. ดำเนินการลบเอกสารสมาชิกในฐานข้อมูล
+                        await deleteDoc(doc(db, "users", userDocId));
+                        
+                        // 3. ล้างข้อมูลการเข้าสู่ระบบในเบราว์เซอร์
+                        localStorage.clear();
+                        
+                        alert("ดำเนินการยกเลิกบริการเรียบร้อยแล้ว ขอบพระคุณที่เคยใช้บริการ ธ.ไทวัง");
+                        window.location.href = 'login.html';
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert("เกิดข้อผิดพลาดในการลบข้อมูล: " + err.message);
+                }
+            }
+        };
+    </script>
+</body>
+
+</html>

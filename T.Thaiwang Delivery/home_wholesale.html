@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>หน้าร้านค้าสมาชิก | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #50C878; 
+            --primary-dark: #3dae63;
+            --sidebar-bg: #1e293b;
+            --light-bg: #f8fafc;
+            --white: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-color: var(--light-bg); display: flex; min-height: 100vh; color: var(--text-main); }
+
+        /* --- Sidebar --- */
+        .sidebar { 
+            width: 260px; background-color: var(--sidebar-bg); color: white; 
+            padding: 20px 10px; position: fixed; height: 100%; display: flex; flex-direction: column; 
+        }
+        .brand-logo { text-align: center; margin-bottom: 30px; font-size: 1.5rem; font-weight: 700; color: var(--primary-color); }
+        .menu-item { 
+            padding: 12px 15px; margin-bottom: 5px; border-radius: 12px; cursor: pointer; 
+            transition: all 0.2s; color: #cbd5e1; text-decoration: none; display: flex; align-items: center; gap: 12px;
+        }
+        .menu-item:hover, .menu-item.active { background: rgba(80, 200, 120, 0.15); color: var(--primary-color); }
+
+        /* --- Main Content --- */
+        .main-content { flex: 1; margin-left: 260px; padding: 30px; }
+
+        .hero-banner {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white; padding: 40px; border-radius: 24px; margin-bottom: 30px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .hero-text h1 { font-size: 2.2rem; margin-bottom: 10px; }
+        .hero-text p { color: #94a3b8; }
+
+        /* --- Product Grid --- */
+        .product-grid { 
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; 
+        }
+        .product-card {
+            background: var(--white); border-radius: 20px; overflow: hidden;
+            box-shadow: var(--shadow-sm); border: 1px solid #e2e8f0; transition: transform 0.3s;
+        }
+        .product-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
+        .product-img { width: 100%; height: 200px; object-fit: cover; background: #f1f5f9; }
+        .product-info { padding: 20px; text-align: center; }
+        .product-info h3 { font-size: 1.2rem; margin-bottom: 10px; }
+        .price-tag { color: var(--primary-color); font-size: 1.4rem; font-weight: 700; margin-bottom: 15px; display: block; }
+        
+        .qty-control {
+            display: flex; align-items: center; justify-content: center; gap: 15px;
+            margin-bottom: 15px; background: #f8fafc; padding: 8px; border-radius: 50px;
+        }
+        .btn-qty { width: 30px; height: 30px; border-radius: 50%; border: none; background: white; cursor: pointer; font-weight: bold; }
+        
+        .btn-buy {
+            background: var(--primary-color); color: white; border: none; width: 100%;
+            padding: 12px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.3s;
+        }
+        .btn-buy:hover { background: var(--primary-dark); }
+
+        @media (max-width: 850px) {
+            .sidebar { width: 70px; }
+            .sidebar span { display: none; }
+            .main-content { margin-left: 70px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand-logo">ธ.ไทวัง</div>
+        <a href="home_wholesale.html" class="menu-item active">🏠 <span>หน้าหลักร้านค้า</span></a>
+        <a href="User_profile.html" class="menu-item">👤 <span>ข้อมูลส่วนตัว</span></a>
+        <a href="User_Order.html" class="menu-item">🛒 <span>ตะกร้าสินค้า <b id="cartCount">0</b></span></a>
+        <a href="#" class="menu-item" onclick="logout()" style="margin-top: auto; color: #ff4757;">🚪 <span>ออกจากระบบ</span></a>
+    </div>
+
+    <div class="main-content">
+        <div class="hero-banner">
+            <div class="hero-text">
+                <h1 id="displayUserName">ยินดีต้อนรับร้านค้าสมาชิก</h1>
+                <p>เลือกสั่งซื้อน้ำดื่มแพ็คในราคาส่งสำหรับร้านค้าของคุณ</p>
+            </div>
+            <div class="badge-wholesale" style="background: var(--primary-color); padding: 10px 20px; border-radius: 50px; font-weight: 600;">
+                ประเภท: ลูกค้าส่ง
+            </div>
+        </div>
+
+        <h2 style="margin-bottom: 20px;">📦 รายการน้ำดื่มแบบแพ็ค</h2>
+        <div class="product-grid" id="wholesale-products">
+            </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    <script type="module">
+        import { collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // ตรวจสอบว่าเป็นลูกค้าส่งจริงไหม
+        if (localStorage.getItem('userType') !== 'wholesale') {
+            window.location.href = 'home.html';
+        }
+
+        const productArea = document.getElementById('wholesale-products');
+
+        // ดึงเฉพาะหมวด 'bottle' (น้ำขวด/แพ็ค)
+        const q = query(collection(window.db, "products"), where("category", "==", "bottle"));
+
+        onSnapshot(q, (snapshot) => {
+            let html = '';
+            snapshot.forEach((doc) => {
+                const p = doc.data();
+                html += `
+                    <div class="product-card">
+                        <img src="${p.imageUrl}" class="product-img" onerror="this.src='https://via.placeholder.com/300'">
+                        <div class="product-info">
+                            <h3>${p.name}</h3>
+                            <span class="price-tag">฿ ${p.price}</span>
+                            <div class="qty-control">
+                                <button class="btn-qty" onclick="changeQtyWholesale('${p.name}', -1)">-</button>
+                                <span id="qty-${p.name}">1</span>
+                                <button class="btn-qty" onclick="changeQtyWholesale('${p.name}', 1)">+</button>
+                            </div>
+                            <button class="btn-buy" onclick="buyNowWholesale('${p.name}', ${p.price}, '${p.imageUrl}')">
+                                เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            productArea.innerHTML = html || '<p>กำลังโหลดสินค้า...</p>';
+        });
+
+        window.changeQtyWholesale = (name, delta) => {
+            const el = document.getElementById(`qty-${name}`);
+            let current = parseInt(el.innerText);
+            current += delta;
+            if (current < 1) current = 1;
+            el.innerText = current;
+        };
+
+        window.buyNowWholesale = (name, price, img) => {
+            const qty = parseInt(document.getElementById(`qty-${name}`).innerText);
+            window.addToCart(name, price, qty, img);
+            alert('เพิ่มสินค้าลงตะกร้าแล้ว');
+        };
+    </script>
+</body>
+</html>

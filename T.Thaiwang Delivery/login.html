@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบสมาชิก | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #50C878;
+            --primary-dark: #3dae63;
+            --dark-bg: #2c3e50;
+            --light-gray: #f8fafc;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-gray: #64748b;
+            --icon-gray: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: linear-gradient(135deg, #f4f7f6 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--white);
+            padding: 45px 35px 35px 35px;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-card h2 { 
+            color: var(--primary-dark); 
+            margin-bottom: 5px; 
+            font-weight: 600; 
+            font-size: 2rem; 
+            letter-spacing: -0.5px;
+        }
+        
+        .login-card p { 
+            color: var(--text-gray); 
+            margin-bottom: 30px; 
+            font-size: 0.95rem; 
+            font-weight: 400;
+        }
+
+        .form-group { text-align: left; margin-bottom: 20px; position: relative; }
+        .form-group label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 500; 
+            color: var(--text-main); 
+            font-size: 0.9rem; 
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 18px;
+            padding-right: 45px; 
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            color: var(--text-main);
+            background: #f1f5f9;
+            font-weight: 500;
+        }
+
+        .form-group input::placeholder { color: #cbd5e1; font-weight: 400; }
+
+        .form-group input:focus { 
+            border-color: var(--primary-color);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(80, 200, 120, 0.15);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            bottom: 12px; 
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--icon-gray);
+            transition: color 0.2s;
+            user-select: none;
+        }
+
+        .toggle-password:hover { color: var(--primary-dark); }
+
+        .toggle-password svg {
+            width: 22px;
+            height: 22px;
+            fill: none; 
+            stroke: currentColor; 
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .options-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            font-weight: 500;
+        }
+
+        .remember-me { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+        .remember-me input { 
+            cursor: pointer; 
+            accent-color: var(--primary-color); 
+            width: 18px; 
+            height: 18px; 
+        }
+
+        .forgot-pass-link { 
+            color: var(--text-gray); 
+            text-decoration: none; 
+            transition: color 0.2s; 
+        }
+        .forgot-pass-link:hover { color: var(--primary-dark); text-decoration: underline; }
+
+        .btn-login {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 1.05rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(80, 200, 120, 0.25);
+        }
+
+        .btn-login:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 12px 25px rgba(80, 200, 120, 0.35); 
+        }
+        .btn-login:active {
+            transform: translateY(1px);
+            box-shadow: 0 5px 10px rgba(80, 200, 120, 0.2); 
+        }
+
+        .register-link { 
+            display: block; 
+            margin-top: 30px; 
+            color: var(--text-gray); 
+            font-size: 0.95rem; 
+            padding-top: 20px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .register-link a { 
+            color: var(--primary-dark); 
+            text-decoration: none; 
+            font-weight: 600; 
+            transition: color 0.2s; 
+        }
+        .register-link a:hover { color: #15803d; text-decoration: underline; }
+
+        /* --- Responsive Mobile --- */
+        @media (max-width: 480px) {
+            body { padding: 15px; }
+            .login-card { padding: 35px 25px 25px 25px; border-radius: 28px; }
+            .login-card h2 { font-size: 1.8rem; }
+            .form-group input { padding: 14px 16px; font-size: 0.95rem; }
+            .toggle-password { right: 12px; bottom: 10px; }
+            .btn-login { padding: 15px; font-size: 1rem; }
+            .options-group { font-size: 0.85rem; }
+            
+            /* กรณีจอเล็กมากๆ */
+            @media (max-width: 360px) {
+                .options-group { flex-direction: column; gap: 12px; align-items: flex-start; }
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-card">
+        <h2>ธ.ไทวัง</h2>
+        <p>เข้าสู่ระบบสมาชิกเพื่อดำเนินการสั่งซื้อ</p>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="loginUser">ชื่อผู้ใช้งาน หรือ เบอร์โทรศัพท์</label>
+                <input type="text" id="loginUser" name="username" placeholder="ระบุชื่อผู้ใช้ หรือเบอร์โทรศัพท์" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">รหัสผ่าน</label>
+                <div style="position: relative;">
+                    <input type="password" id="loginPassword" name="password" placeholder="ระบุรหัสผ่าน" required autocomplete="current-password">
+                    <span class="toggle-password" id="togglePassword" title="แสดง/ซ่อนรหัสผ่าน">
+                        <svg viewBox="0 0 24 24" id="eyeIcon">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </span>
+                </div>
+            </div>
+
+            <div class="options-group">
+                <label class="remember-me">
+                    <input type="checkbox" id="rememberMe" name="remember"> จดจำบัญชีผู้ใช้
+                </label>
+                <a href="forgot_password.html" class="forgot-pass-link">ลืมรหัสผ่าน?</a>
+            </div>
+
+            <button type="submit" class="btn-login" id="btnLoginSubmit">เข้าสู่ระบบ</button>
+        </form>
+
+        <p class="register-link">ยังไม่มีบัญชีสมาชิก? <a href="register.html">สมัครสมาชิกใหม่</a></p>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    <script>
+        // ระบบเปิด-ปิดตาดูรหัสผ่าน (ใช้ SVG)
+        const togglePassword = document.querySelector('#togglePassword');
+        const passwordInput = document.querySelector('#loginPassword');
+        const eyeIcon = document.querySelector('#eyeIcon');
+
+        // SVG Path สำหรับตาเปิด
+        const eyeOpenPath = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>`;
+        // SVG Path สำหรับตาปิด (มีเส้นขีดฆ่า)
+        const eyeClosePath = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
+
+        togglePassword.addEventListener('click', function () {
+            // สลับ type ระหว่าง password และ text
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            // สลับรูปไอคอน SVG
+            if (type === 'password') {
+                eyeIcon.innerHTML = eyeOpenPath;
+                this.setAttribute('title', 'แสดงรหัสผ่าน');
+            } else {
+                eyeIcon.innerHTML = eyeClosePath;
+                this.setAttribute('title', 'ซ่อนรหัสผ่าน');
+            }
+        });
+    </script>
+</body>
+</html>

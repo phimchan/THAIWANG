@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการพนักงานส่งน้ำ | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #50C878; 
+            --primary-dark: #3dae63;
+            --dark-bg: #0f172a; 
+            --sidebar-bg: #1e293b;
+            --light-bg: #f8fafc;
+            --white: #ffffff;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 15px rgba(0,0,0,0.03);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--light-bg); display: flex; min-height: 100vh; color: var(--text-main); }
+
+        /* --- Sidebar --- */
+        .sidebar { 
+            width: 260px; 
+            background-color: var(--sidebar-bg); 
+            color: white; 
+            padding: 20px 10px; 
+            position: fixed; 
+            height: 100%; 
+            z-index: 100; 
+            transition: all 0.3s ease; 
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .brand-logo-container {
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .main-logo { height: 65px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)); transition: transform 0.3s ease; }
+        .main-logo:hover { transform: scale(1.05); }
+
+        #notificationMenu { position: relative; background-color: rgba(255, 255, 255, 0.05); margin-bottom: 20px; border: 1px solid rgba(80, 200, 120, 0.3); }
+        .menu-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; margin: 15px 0 8px 12px; letter-spacing: 1.2px; font-weight: 600; }
+        
+        .menu-item { 
+            padding: 12px 15px; 
+            margin-bottom: 5px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            transition: all 0.2s ease; 
+            color: #cbd5e1; 
+            text-decoration: none; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            font-size: 0.95rem; 
+            font-weight: 500;
+        }
+        .menu-item:hover, .menu-item.active { background-color: rgba(80, 200, 120, 0.15); color: var(--primary-color); }
+        .sub-menu { padding-left: 5px; }
+
+        #bellBadge { display: none; position: absolute; top: -5px; left: 25px; background-color: var(--danger-color); color: white; border-radius: 50px; padding: 2px 7px; font-size: 10px; font-weight: bold; border: 2px solid var(--sidebar-bg); }
+
+        /* --- Main Content Area --- */
+        .main-content { flex: 1; margin-left: 260px; padding: 35px 40px; width: calc(100% - 260px); }
+        
+        /* Header */
+        .header-title { 
+            margin-bottom: 30px; 
+            border-bottom: 1px solid var(--border-color); 
+            padding-bottom: 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-end; 
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .header-title h1 { color: var(--dark-bg); font-size: clamp(1.4rem, 4vw, 1.8rem); font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        
+        .btn-quick-link {
+            background: var(--info-color);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+            white-space: nowrap;
+        }
+        .btn-quick-link:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(59, 130, 246, 0.35); }
+
+        /* Form Card */
+        .form-card { 
+            background: var(--white); 
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: var(--shadow-md); 
+            margin-bottom: 35px; 
+            border: 1px solid var(--border-color); 
+            scroll-margin-top: 100px; 
+        }
+        #form-title { color: var(--dark-bg); font-weight: 600; font-size: 1.15rem; margin-bottom: 20px; }
+
+        .form-row { display: flex; gap: 20px; flex-wrap: wrap; }
+        .form-group { flex: 1; min-width: 200px; margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.9rem; color: var(--text-muted); }
+        .form-group input, .form-group select { 
+            width: 100%; 
+            padding: 12px 15px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 12px; 
+            outline: none; 
+            background: var(--light-bg); 
+            transition: all 0.3s ease; 
+            font-size: 0.95rem; 
+            color: var(--text-main);
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary-color); background: var(--white); box-shadow: 0 0 0 3px rgba(80, 200, 120, 0.1); }
+
+        .btn-submit { 
+            background: var(--primary-color); 
+            color: white; 
+            border: none; 
+            padding: 14px 25px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            width: 100%; 
+            transition: all 0.3s ease; 
+            box-shadow: 0 4px 12px rgba(80, 200, 120, 0.2); 
+            font-size: 1rem;
+        }
+        .btn-submit:hover { background-color: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 6px 15px rgba(80, 200, 120, 0.3); }
+        
+        #cancelEditBtn { background: var(--text-muted); box-shadow: 0 4px 12px rgba(100, 116, 139, 0.2); }
+        #cancelEditBtn:hover { background: #475569; }
+
+        /* Table */
+        .table-container { background: white; border-radius: 20px; overflow: hidden; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); }
+        .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th { background: #f1f5f9; padding: 15px 20px; text-align: left; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border-color); }
+        td { padding: 15px 20px; border-bottom: 1px solid var(--border-color); font-size: 0.95rem; vertical-align: middle; }
+        tr:hover { background-color: #f8fafc; }
+
+        .zone-badge { 
+            background: #f0fdf4; 
+            color: #166534; 
+            padding: 4px 10px; 
+            border-radius: 8px; 
+            font-weight: 500; 
+            font-size: 0.8rem; 
+            border: 1px solid #bbf7d0; 
+            margin-right: 5px; 
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+        
+        .action-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-edit { color: var(--warning-color); background: #fffbeb; border: 1px solid #fde68a; padding: 6px 14px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; font-weight: 500; transition: 0.2s; }
+        .btn-edit:hover { background: var(--warning-color); color: white; }
+        
+        .btn-delete { color: var(--danger-color); background: #fef2f2; border: 1px solid #fecdd3; padding: 6px 14px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; font-weight: 500; transition: 0.2s; }
+        .btn-delete:hover { background: var(--danger-color); color: white; }
+
+        /* --- Responsive Mobile Styles --- */
+        @media (max-width: 850px) {
+            .sidebar { width: 75px; padding: 15px 5px; }
+            .brand-logo-container { padding: 5px; margin-bottom: 15px; }
+            .main-logo { height: 35px; }
+            .menu-label { display: none; }
+            .sub-menu { padding-left: 0; }
+            .menu-item { padding: 12px 0; justify-content: center; border-radius: 12px; }
+            .menu-item span:last-of-type { display: none; } 
+            .menu-item span:first-child { margin: 0; font-size: 1.2rem; }
+            #notificationMenu { justify-content: center; }
+            #bellBadge { top: -2px; right: 8px; left: auto; padding: 2px 5px; font-size: 9px; }
+
+            .main-content { margin-left: 75px; width: calc(100% - 75px); padding: 20px 15px; }
+            
+            .header-title { flex-direction: column; align-items: flex-start; gap: 15px; padding-bottom: 15px; margin-bottom: 20px; }
+            .header-title h1 { font-size: 1.35rem; }
+            .btn-quick-link { width: 100%; justify-content: center; padding: 14px; }
+            
+            .form-card { padding: 20px 15px; border-radius: 16px; margin-bottom: 25px; }
+            .form-row { flex-direction: column; gap: 0; }
+            .form-group { width: 100%; margin-bottom: 15px; }
+            .btn-submit { padding: 14px; font-size: 0.95rem; }
+            
+            th, td { padding: 12px 10px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand-logo-container">
+            <img src="logo.png" alt="ธ.ไทวัง" class="main-logo">
+        </div>
+        <a href="admin_notification.html" id="notificationMenu" class="menu-item" onclick="clearBadgeLocally()">
+            <span>🔔</span> <span>การแจ้งเตือนระบบ</span>
+            <div id="bellBadge">0</div>
+        </a>
+        <a href="home.html" class="menu-item">🏠 <span>หน้าหลักเว็บไซต์</span></a>
+        <p class="menu-label">ระบบบริหารจัดการ</p>
+        <div class="sub-menu">
+            <a href="admin.html" class="menu-item">📊 <span>แผงควบคุมหลัก</span></a>
+            <a href="products.html" class="menu-item">📦 <span>จัดการรายการสินค้า</span></a>
+            <a href="orders.html" class="menu-item">🛒 <span>รายการคำสั่งซื้อ</span></a>
+            <a href="driver.html" class="menu-item active">📋 <span>จัดการข้อมูลพนักงาน</span></a>
+            <a href="driver_dashboard.html" class="menu-item">🚚 <span>ระบบจัดส่ง (Driver)</span></a>
+            <a href="admin_users.html" class="menu-item">👥 <span>จัดการสมาชิก</span></a>
+            <a href="admin_promotions.html" class="menu-item">🎁 <span>ระบบจัดการโปรโมชั่น</span></a>
+        </div>
+        <p class="menu-label" style="margin-top:auto;">บัญชีและการตั้งค่า</p>
+        <a href="login.html" class="menu-item">🔑 <span>เปลี่ยนบัญชี</span></a>
+        <a href="#" class="menu-item" onclick="logout()" style="color: var(--danger-color);">🚪 <span>ออกจากระบบ</span></a>
+    </div>
+
+    <div class="main-content">
+        <div class="header-title">
+            <div>
+                <h1>🚚 จัดการพนักงานส่งน้ำ</h1>
+                <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 5px;">กำหนดเขตและรหัส PIN สำหรับเข้างาน</p>
+            </div>
+            <a href="driver_login.html" target="_blank" class="btn-quick-link">
+                <span>🚛</span> เปิดหน้างานคนขับ
+            </a>
+        </div>
+
+        <div class="form-card" id="driverFormContainer">
+            <h3 id="form-title">➕ เพิ่มพนักงานใหม่</h3>
+            <form id="driverForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>ชื่อ-นามสกุลพนักงาน</label>
+                        <input type="text" id="dName" placeholder="ระบุชื่อพนักงาน" required>
+                    </div>
+                    <div class="form-group">
+                        <label>เบอร์โทรศัพท์</label>
+                        <input type="tel" id="dPhone" placeholder="08XXXXXXXX" required>
+                    </div>
+                    <div class="form-group">
+                        <label>รหัส PIN (4-6 หลัก)</label>
+                        <input type="password" id="dPin" placeholder="ระบุรหัสเข้างาน" required maxlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label>อำเภอ</label>
+                        <select id="dAmphoe" onchange="updateTambonDropdown(); toggleDriverZoneInput();" required>
+                            <option value="คำชะอี">อำเภอคำชะอี</option>
+                            <option value="เมืองมุกดาหาร">อำเภอเมืองมุกดาหาร</option>
+                            <option value="นิคมคำสร้อย">อำเภอนิคมคำสร้อย</option>
+                            <option value="ดอนตาล">อำเภอดอนตาล</option>
+                            <option value="ดงหลวง">อำเภอดงหลวง</option>
+                            <option value="หนองสูง">อำเภอหนองสูง</option>
+                            <option value="หว้านใหญ่">อำเภอหว้านใหญ่</option>
+                            <option value="อื่นๆ">อำเภออื่นๆ (ระบุเอง)</option>
+                        </select>
+                        <input type="text" id="dAmphoeOther" placeholder="ระบุชื่ออำเภอ" style="display: none; margin-top: 10px;">
+                    </div>
+                    <div class="form-group">
+                        <label>ตำบลที่รับผิดชอบ</label>
+                        <select id="dZoneSelect">
+                            <option value="">-- ดูแลทั้งอำเภอ --</option>
+                        </select>
+                        <input type="text" id="dZoneInput" placeholder="ระบุตำบล" style="display: none; margin-top: 10px;">
+                    </div>
+                </div>
+                <button type="submit" id="submitBtn" class="btn-submit">บันทึกข้อมูลพนักงาน</button>
+                <button type="button" id="cancelEditBtn" style="display:none;" class="btn-submit">ยกเลิกการแก้ไข</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 60px; text-align: center;">รูป</th>
+                            <th>ชื่อพนักงาน</th>
+                            <th>เบอร์โทรศัพท์</th>
+                            <th>พื้นที่รับผิดชอบ</th>
+                            <th style="text-align: center; width: 150px;">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="driver-list-table">
+                        <tr><td colspan="5" style="text-align:center; padding: 50px; color: var(--text-muted);">กำลังโหลดข้อมูลพนักงาน...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+
+    <script type="module">
+        import { collection, addDoc, onSnapshot, doc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        let editId = null;
+
+        const mukdahanData = {
+            "คำชะอี": ["คำชะอี", "หนองเอี่ยน", "บ้านซ่ง", "บ้านค้อ", "บ้านเหล่า", "โพนงาม", "เหล่าสร้างถ่อ", "น้ำเที่ยง", "คำบก"],
+            "เมืองมุกดาหาร": ["มุกดาหาร", "ศรีบุญเรือง", "บ้านเกาะ", "บางทรายใหญ่", "โพนทราย", "ผึ่งแดด", "นาสีนวน", "คำป่าหลาย", "คำอาฮวน", "ดงเย็น", "ดงมอน", "กุดแข้"],
+            "นิคมคำสร้อย": ["นิคมคำสร้อย", "นาอุดม", "กกแดง", "นากอก", "หนองแวง", "โชคชัย", "มะนาว"],
+            "ดอนตาล": ["ดอนตาล", "โพธิ์ไทร", "ป่าไร่", "เหล่าทอง", "นาสะเม็ง", "บ้านบาก", "บ้านแก้ง"],
+            "ดงหลวง": ["ดงหลวง", "หนองแคน", "ชะโนดน้อย", "ป่าไร่", "กกตูม"],
+            "หนองสูง": ["หนองสูงเหนือ", "หนองสูงใต้", "โนนยาง", "ภูวง", "บ้านเป้า", "เหล่าหมี"],
+            "หว้านใหญ่": ["หว้านใหญ่", "ชะโนด", "ดงหมู", "ป่งขาม", "ป่าไร่"]
+        };
+
+        const checkDB = setInterval(() => {
+            if (window.db) {
+                clearInterval(checkDB);
+                initDriverPage();
+            }
+        }, 500);
+
+        function initDriverPage() {
+            loadDrivers();
+            updateTambonDropdown();
+        }
+
+        window.toggleDriverZoneInput = () => {
+            const amphoe = document.getElementById('dAmphoe').value;
+            document.getElementById('dAmphoeOther').style.display = amphoe === 'อื่นๆ' ? 'block' : 'none';
+            document.getElementById('dZoneSelect').style.display = amphoe === 'อื่นๆ' ? 'none' : 'block';
+            document.getElementById('dZoneInput').style.display = amphoe === 'อื่นๆ' ? 'block' : 'none';
+        };
+
+        window.updateTambonDropdown = (selectedTambon = "") => {
+            const amphoe = document.getElementById('dAmphoe').value;
+            const zoneSelect = document.getElementById('dZoneSelect');
+            zoneSelect.innerHTML = '<option value="">-- ดูแลทั้งอำเภอ --</option>';
+            
+            if (mukdahanData[amphoe]) {
+                mukdahanData[amphoe].forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t;
+                    opt.textContent = 'ต.' + t;
+                    if(t === selectedTambon) opt.selected = true;
+                    zoneSelect.appendChild(opt);
+                });
+            }
+        };
+
+        function loadDrivers() {
+            onSnapshot(collection(window.db, "drivers"), (snapshot) => {
+                let html = '';
+                snapshot.forEach((snapDoc) => {
+                    const d = snapDoc.data();
+                    const avatar = d.avatarUrl || 'https://cdn-icons-png.flaticon.com/512/147/147144.png';
+                    const quote = d.quote ? `<br><small style="color:var(--primary-dark); font-style:italic;">"${d.quote}"</small>` : '';
+
+                    html += `
+                        <tr>
+                            <td style="text-align: center;"><img src="${avatar}" style="width:45px; height:45px; border-radius:50%; object-fit:cover; border: 2px solid #e2e8f0;"></td>
+                            <td><strong style="color: var(--dark-bg);">${d.name}</strong>${quote}</td>
+                            <td style="color: var(--text-muted);">${d.phone}</td>
+                            <td>
+                                <span class="zone-badge">อ.${d.amphoe}</span>
+                                ${d.zone ? `<span class="zone-badge" style="background:#eff6ff; color:#2563eb; border-color:#bfdbfe;">ต.${d.zone}</span>` : '<small style="color:var(--text-muted);">(ทั้งอำเภอ)</small>'}
+                            </td>
+                            <td>
+                                <div class="action-btns" style="justify-content: center;">
+                                    <button onclick="prepareEditDriver('${snapDoc.id}', '${d.name}', '${d.phone}', '${d.pin || ''}', '${d.amphoe}', '${d.zone || ''}')" class="btn-edit">แก้ไข</button>
+                                    <button onclick="deleteDriver('${snapDoc.id}')" class="btn-delete">ลบ</button>
+                                </div>
+                            </td>
+                        </tr>`;
+                });
+                document.getElementById('driver-list-table').innerHTML = html || '<tr><td colspan="5" style="text-align:center; padding:30px; color: var(--text-muted);">ยังไม่มีข้อมูลพนักงาน</td></tr>';
+            });
+        }
+
+        document.getElementById('driverForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const name = document.getElementById('dName').value;
+            const phone = document.getElementById('dPhone').value;
+            const pin = document.getElementById('dPin').value;
+            const amphoeType = document.getElementById('dAmphoe').value;
+            
+            let finalAmphoe = amphoeType === 'อื่นๆ' ? document.getElementById('dAmphoeOther').value.trim() : amphoeType;
+            let finalZone = amphoeType === 'อื่นๆ' ? document.getElementById('dZoneInput').value.trim() : document.getElementById('dZoneSelect').value;
+
+            if (!window.db) { alert("เชื่อมต่อฐานข้อมูลไม่ได้ กรุณารอสักครู่"); return; }
+
+            btn.disabled = true;
+            try {
+                const data = { 
+                    name: name, 
+                    phone: phone, 
+                    pin: pin, 
+                    amphoe: finalAmphoe, 
+                    zone: finalZone, 
+                    updatedAt: new Date() 
+                };
+
+                if (editId) {
+                    await updateDoc(doc(window.db, "drivers", editId), data);
+                    alert('อัปเดตข้อมูลพนักงานสำเร็จ');
+                } else {
+                    data.createdAt = new Date();
+                    data.avatarUrl = ''; 
+                    data.quote = ''; 
+                    await addDoc(collection(window.db, "drivers"), data);
+                    alert('เพิ่มพนักงานใหม่สำเร็จ');
+                }
+                resetForm();
+            } catch (err) { 
+                console.error(err);
+                alert('เกิดข้อผิดพลาด: ' + err.message); 
+            } finally { 
+                btn.disabled = false; 
+            }
+        });
+
+        window.prepareEditDriver = (id, name, phone, pin, amphoe, zone) => {
+            editId = id;
+            document.getElementById('dName').value = name;
+            document.getElementById('dPhone').value = phone;
+            document.getElementById('dPin').value = pin;
+            
+            if (mukdahanData[amphoe]) {
+                document.getElementById('dAmphoe').value = amphoe;
+                updateTambonDropdown(zone);
+            } else {
+                document.getElementById('dAmphoe').value = 'อื่นๆ';
+                document.getElementById('dAmphoeOther').value = amphoe;
+                document.getElementById('dZoneInput').value = zone;
+            }
+            toggleDriverZoneInput();
+            document.getElementById('form-title').innerText = '📝 แก้ไขพนักงาน';
+            document.getElementById('submitBtn').innerText = 'บันทึกการแก้ไข';
+            document.getElementById('cancelEditBtn').style.display = 'block';
+
+            document.getElementById('driverFormContainer').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        };
+
+        window.deleteDriver = async (id) => {
+            if(confirm('ยืนยันการลบพนักงานคนนี้? ข้อมูลการจัดส่งอาจได้รับผลกระทบ')) {
+                await deleteDoc(doc(window.db, "drivers", id));
+            }
+        };
+
+        function resetForm() {
+            editId = null;
+            document.getElementById('driverForm').reset();
+            document.getElementById('form-title').innerText = '➕ เพิ่มพนักงานใหม่';
+            document.getElementById('submitBtn').innerText = 'บันทึกข้อมูลพนักงาน';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+            updateTambonDropdown();
+            toggleDriverZoneInput();
+        }
+
+        document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+        window.logout = () => { localStorage.clear(); window.location.href = 'login.html'; };
+        window.clearBadgeLocally = () => { localStorage.setItem('admin_notify_count', '0'); const b = document.getElementById('bellBadge'); if(b){b.style.display='none'; b.innerText='0';} };
+    </script>
+</body>
+</html>

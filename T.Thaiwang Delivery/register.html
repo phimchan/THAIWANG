@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ลงทะเบียนสมาชิกใหม่ | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #50C878;
+            --primary-dark: #3dae63;
+            --dark-bg: #2c3e50;
+            --light-gray: #f8fafc;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-gray: #64748b;
+            --icon-gray: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: linear-gradient(135deg, #f4f7f6 0%, #e2e8f0 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: var(--white);
+            padding: 45px 35px 35px 35px;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+            animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-card h2 {
+            color: var(--primary-dark);
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 2rem;
+            letter-spacing: -0.5px;
+        }
+
+        .auth-card p {
+            text-align: center;
+            color: var(--text-gray);
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        .form-group { margin-bottom: 20px; position: relative; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-main);
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            color: var(--text-main);
+            background: #f1f5f9;
+            font-weight: 500;
+        }
+        
+        .form-group input::placeholder { color: #cbd5e1; font-weight: 400; }
+
+        .form-group input:focus { 
+            border-color: var(--primary-color);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(80, 200, 120, 0.15);
+        }
+
+        /* สำหรับช่องรหัสผ่านที่มีไอคอนดวงตา */
+        .pass-input { padding-right: 45px !important; }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            bottom: 12px;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--icon-gray);
+            transition: color 0.2s;
+            user-select: none;
+        }
+
+        .toggle-password:hover { color: var(--primary-dark); }
+        .toggle-password svg { 
+            width: 22px; 
+            height: 22px; 
+            fill: none; 
+            stroke: currentColor; 
+            stroke-width: 2; 
+            stroke-linecap: round; 
+            stroke-linejoin: round; 
+        }
+
+        .btn-register {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            width: 100%;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            box-shadow: 0 10px 20px rgba(80, 200, 120, 0.25);
+        }
+
+        .btn-register:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(80, 200, 120, 0.35);
+        }
+        .btn-register:active {
+            transform: translateY(1px);
+            box-shadow: 0 5px 10px rgba(80, 200, 120, 0.2);
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 0.95rem;
+            color: var(--text-gray);
+        }
+
+        .auth-footer a {
+            color: var(--primary-dark);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .auth-footer a:hover { color: #15803d; text-decoration: underline; }
+
+        /* --- Responsive Mobile --- */
+        @media (max-width: 480px) {
+            body { padding: 15px; }
+            .auth-card { padding: 35px 25px 25px 25px; border-radius: 28px; }
+            .auth-card h2 { font-size: 1.8rem; }
+            .auth-card p { font-size: 0.9rem; margin-bottom: 25px; }
+            .form-group input { padding: 14px 16px; font-size: 0.95rem; }
+            .toggle-password { right: 12px; bottom: 10px; }
+            .btn-register { padding: 15px; font-size: 1rem; margin-top: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        <h2>ลงทะเบียนสมาชิก</h2>
+        <p>กรุณากรอกข้อมูลเพื่อสร้างบัญชีสำหรับสั่งซื้อน้ำดื่ม ธ.ไทวัง</p>
+
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="regUsername">ชื่อผู้ใช้งาน</label>
+                <input type="text" id="regUsername" placeholder="ระบุชื่อผู้ใช้งาน" required>
+            </div>
+            <div class="form-group">
+                <label for="regPhone">หมายเลขโทรศัพท์ (10 หลัก)</label>
+                <input type="tel" id="regPhone" placeholder="0XXXXXXXXX" pattern="[0-9]{10}" maxlength="10" required title="กรุณากรอกหมายเลขโทรศัพท์ให้ครบ 10 หลัก">
+            </div>
+            <div class="form-group">
+                <label for="regPassword">รหัสผ่าน</label>
+                <input type="password" id="regPassword" class="pass-input" placeholder="อย่างน้อย 6 ตัวอักษร" required>
+                <span class="toggle-password" onclick="togglePass('regPassword', this)">
+                    <svg viewBox="0 0 24 24" class="eye-icon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </span>
+            </div>
+            <div class="form-group">
+                <label for="regConfirmPassword">ยืนยันรหัสผ่านอีกครั้ง</label>
+                <input type="password" id="regConfirmPassword" class="pass-input" placeholder="ระบุรหัสผ่านให้ตรงกัน" required>
+                <span class="toggle-password" onclick="togglePass('regConfirmPassword', this)">
+                    <svg viewBox="0 0 24 24" class="eye-icon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </span>
+            </div>
+            <button type="submit" class="btn-register" id="regBtn">ลงทะเบียนสมาชิก</button>
+        </form>
+
+        <div class="auth-footer">
+            มีบัญชีสมาชิกอยู่แล้ว? <a href="login.html">เข้าสู่ระบบ</a>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    <script>
+        // ฟังก์ชันแสดง/ซ่อนรหัสผ่าน (SVG Path)
+        window.togglePass = (id, el) => {
+            const input = document.getElementById(id);
+            const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+            input.setAttribute('type', type);
+            
+            const eyeOpen = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>`;
+            const eyeClose = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
+            
+            el.innerHTML = `<svg viewBox="0 0 24 24">${type === 'password' ? eyeOpen : eyeClose}</svg>`;
+        };
+    </script>
+</body>
+</html>

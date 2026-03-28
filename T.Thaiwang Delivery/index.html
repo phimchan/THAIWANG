@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>หน้าหลัก | ธ.ไทวัง น้ำดื่มสะอาดมาตรฐาน อ.คำชะอี</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #50C878; 
+            --primary-dark: #3dae63;
+            --secondary-bg: #ecfdf5; 
+            --dark-text: #1e293b;
+            --white: #ffffff; 
+            --gray-light: #f8fafc; 
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
+            --shadow-md: 0 8px 20px rgba(0,0,0,0.06);
+            --shadow-lg: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--gray-light); color: var(--dark-text); line-height: 1.6; overflow-x: hidden; }
+        
+        .container { max-width: 1100px; margin: auto; padding: 0 20px; }
+        
+        /* --- Navbar --- */
+        .navbar { 
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            padding: 12px 0; 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000; 
+            box-shadow: 0 4px 15px rgba(80, 200, 120, 0.2); 
+        }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { color: var(--white); font-size: clamp(1.3rem, 4vw, 1.6rem); font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        
+        .auth-buttons { display: flex; gap: 10px; }
+        .btn-login, .btn-register { 
+            text-decoration: none; 
+            font-size: 0.9rem; 
+            padding: 8px 18px; 
+            border-radius: 50px; 
+            transition: all 0.3s ease; 
+            text-align: center; 
+            white-space: nowrap; 
+            font-weight: 500;
+        }
+        .btn-login { color: var(--white); border: 1.5px solid rgba(255,255,255,0.7); background: transparent; }
+        .btn-login:hover { background: rgba(255,255,255,0.1); }
+        .btn-register { background-color: var(--white); color: var(--primary-dark); font-weight: 600; box-shadow: var(--shadow-sm); }
+        .btn-register:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+        /* --- Hero Section --- */
+        .hero { 
+            background: linear-gradient(to bottom, #ffffff, #f1f5f9); 
+            padding: clamp(50px, 10vw, 90px) 0; 
+            text-align: center; 
+            border-bottom: 1px solid var(--border-color); 
+        }
+        .hero h1 { 
+            font-size: clamp(1.8rem, 6vw, 3.5rem); 
+            margin-bottom: 18px; 
+            color: var(--dark-text); 
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        .highlight { color: var(--primary-dark); position: relative; display: inline-block; }
+        .highlight::after { content: ''; position: absolute; bottom: 5px; left: 0; width: 100%; height: 8px; background: rgba(80, 200, 120, 0.3); z-index: -1; }
+        
+        .hero p { 
+            font-size: clamp(1rem, 3vw, 1.15rem); 
+            color: #64748b; 
+            max-width: 650px; 
+            margin: auto; 
+            font-weight: 300;
+        }
+
+        /* --- Products Section --- */
+        .products { padding: 60px 0; }
+        .section-title { 
+            text-align: center; 
+            margin-bottom: 40px; 
+            font-size: clamp(1.6rem, 5vw, 2.2rem); 
+            font-weight: 600;
+            color: var(--dark-text);
+            position: relative; 
+            padding-bottom: 15px; 
+        }
+        .section-title::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 70px; height: 5px; background: var(--primary-color); border-radius: 4px; }
+        
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 25px; }
+        
+        .product-card { 
+            background: var(--white); 
+            padding: 20px; 
+            border-radius: 24px; 
+            text-align: center; 
+            transition: all 0.3s ease; 
+            border: 1px solid var(--border-color); 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            height: 100%; 
+            box-shadow: var(--shadow-sm); 
+        }
+        .product-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: #cbd5e1; }
+        
+        .product-img-box { 
+            width: 100%; 
+            aspect-ratio: 1/1; 
+            margin-bottom: 18px; 
+            border-radius: 16px; 
+            overflow: hidden; 
+            background-color: #f1f5f9; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .product-img-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .product-card:hover .product-img-box img { transform: scale(1.05); }
+        
+        .product-info h3 { font-size: 1.1rem; font-weight: 500; margin-bottom: 8px; color: var(--dark-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .price-tag { display: block; color: var(--primary-dark); font-size: 1.4rem; font-weight: 600; margin: 10px 0 18px 0; }
+        
+        /* 🌟 ปุ่มหลอกสำหรับ Guest 🌟 */
+        .btn-order-guest { 
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); 
+            color: var(--white); 
+            border: none; 
+            width: 100%; 
+            padding: 12px; 
+            border-radius: 14px; 
+            cursor: pointer; 
+            font-size: 0.95rem; 
+            font-weight: 600; 
+            transition: all 0.3s ease; 
+            box-shadow: 0 4px 12px rgba(80, 200, 120, 0.25);
+        }
+        .btn-order-guest:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(80, 200, 120, 0.35); }
+
+        /* --- Zones Section --- */
+        .zones { background-color: var(--secondary-bg); padding: 70px 0; text-align: center; border-top: 1px solid #d1fae5; }
+        .zone-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+        .badge { background: var(--white); border: 1.5px solid var(--primary-color); color: var(--primary-dark); padding: 8px 20px; border-radius: 50px; font-size: 0.9rem; font-weight: 500; transition: 0.2s; box-shadow: var(--shadow-sm); }
+        .badge:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .badge.main-zone { background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: var(--white); border: none; font-weight: 600; box-shadow: 0 4px 12px rgba(80, 200, 120, 0.3); }
+
+        footer { background: #0f172a; color: #94a3b8; text-align: center; padding: 40px 20px; font-size: 0.9rem; }
+        footer h3 { color: #f8fafc; font-weight: 500; margin-bottom: 8px; font-size: 1.2rem; }
+
+        /* --- Responsive Mobile Styles --- */
+        @media (max-width: 600px) {
+            .container { padding: 0 15px; }
+            .navbar { padding: 10px 0; }
+            .logo { font-size: 1.25rem; }
+            .btn-login, .btn-register { padding: 8px 12px; font-size: 0.8rem; }
+            
+            .hero { padding: 45px 15px; }
+            .hero h1 { font-size: 1.7rem; }
+            
+            .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .product-card { padding: 12px; border-radius: 18px; }
+            .product-info h3 { font-size: 0.85rem; height: 2.6em; }
+            .price-tag { font-size: 1.15rem; margin: 6px 0 12px 0; }
+            .btn-order-guest { font-size: 0.85rem; padding: 10px; border-radius: 12px; }
+            
+            .zones { padding: 50px 15px; }
+            .badge { padding: 6px 14px; font-size: 0.8rem; }
+        }
+        
+        @media (max-width: 360px) {
+            .product-grid { grid-template-columns: 1fr; gap: 15px; } /* กรณีจอมือถือเล็กมาก */
+            .auth-buttons { gap: 6px; }
+            .btn-login, .btn-register { padding: 6px 10px; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="logo">💧 <span>ธ.ไทวัง</span></a>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn-login">เข้าสู่ระบบ</a>
+                <a href="register.html" class="btn-register">สมัครสมาชิก</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <h1>น้ำดื่มสะอาดมาตรฐาน<br>เพื่อชาว <span class="highlight">คำชะอี</span></h1>
+            <p>สดชื่น มั่นใจในคุณภาพน้ำดื่มทุกหยด พร้อมบริการจัดส่งถึงที่พักอาศัย ครอบคลุมพื้นที่จังหวัดมุกดาหาร</p>
+        </div>
+    </header>
+
+    <section id="products" class="products">
+        <div class="container">
+            <h2 class="section-title">รายการสินค้าของเรา</h2>
+            <div class="product-grid" id="product-display-area">
+                <p style="text-align: center; grid-column: 1/-1; color: #94a3b8; padding: 40px 0;">ขออภัย กำลังโหลดข้อมูลผลิตภัณฑ์สินค้า...</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="zones">
+        <div class="container">
+            <h2 class="section-title">พื้นที่ให้บริการจัดส่ง</h2>
+            <div class="zone-list">
+                <span class="badge main-zone">อำเภอคำชะอี</span>
+                <span class="badge">อำเภอเมืองมุกดาหาร</span>
+                <span class="badge">อำเภอนิคมคำสร้อย</span>
+                <span class="badge">อำเภอหนองสูง</span>
+                <span class="badge">อำเภอดงหลวง</span>
+                <span class="badge">อำเภอดอนตาล</span>
+                <span class="badge">อำเภอหว้านใหญ่</span>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <h3>โรงน้ำดื่ม ธ.ไทวัง</h3>
+            <p>© 2026 โรงน้ำดื่ม ธ.ไทวัง - บริการจัดส่งน้ำดื่มสะอาด อ.คำชะอี จ.มุกดาหาร</p>
+        </div>
+    </footer>
+
+    <script type="module" src="script.js"></script>
+    <script>
+        // ฟังก์ชันแจ้งเตือนให้เข้าสู่ระบบสมาชิก
+        const goToLogin = (e) => {
+            alert("ขออภัย ท่านจำเป็นต้องเข้าสู่ระบบสมาชิกเพื่อดำเนินการสั่งซื้อสินค้า");
+            window.location.href = 'login.html';
+        };
+
+        // กำหนดทับฟังก์ชันเดิมเพื่อความปลอดภัย
+        window.buyNow = goToLogin;
+        window.addWithQty = goToLogin;
+        window.changeQtyHome = goToLogin;
+        window.orderNow = goToLogin;
+
+        // ระบบตรวจสอบการคลิก (Safety Guard)
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('btn-order') || 
+                e.target.classList.contains('btn-cart-add') || 
+                e.target.classList.contains('btn-qty') ||
+                e.target.classList.contains('btn-order-guest')) {
+                e.preventDefault();
+                e.stopPropagation();
+                goToLogin();
+            }
+        }, true);
+    </script>
+</body>
+</html>

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ข้อมูลส่วนตัว | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #10b981;
+            --primary-dark: #059669;
+            --dark-bg: #1e293b;
+            --light-gray: #f8fafc;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            --white: #ffffff;
+            --warning-color: #f59e0b;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.06);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--light-gray); color: var(--text-main); line-height: 1.6; }
+
+        /* --- Navbar --- */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .logo { color: var(--primary-color); font-size: 1.3rem; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        
+        .btn-logout { 
+            background: #fef2f2; 
+            border: 1px solid #fecdd3; 
+            color: var(--danger-color); 
+            padding: 8px 16px; 
+            border-radius: 50px; 
+            cursor: pointer; 
+            font-weight: 500; 
+            font-size: 0.85rem; 
+            transition: all 0.2s ease;
+        }
+        .btn-logout:hover { background: var(--danger-color); color: var(--white); }
+        .btn-logout:active { transform: scale(0.95); }
+
+        /* --- Profile Container --- */
+        .profile-container { max-width: 600px; margin: 30px auto; padding: 0 20px; }
+
+        .profile-card {
+            background: var(--white);
+            padding: clamp(25px, 5vw, 40px);
+            border-radius: 32px;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        /* --- Avatar --- */
+        .avatar-wrapper { position: relative; display: inline-block; margin-bottom: 20px; }
+        .profile-img-big {
+            width: 140px; height: 140px; border-radius: 50%; object-fit: cover;
+            border: 4px solid var(--white); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            background: #f1f5f9; transition: transform 0.3s ease;
+        }
+        
+        .upload-badge {
+            position: absolute; bottom: 5px; right: 5px; background: var(--primary-color); color: white;
+            width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; border: 3px solid var(--white); box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+            font-size: 1.1rem; transition: all 0.2s ease;
+        }
+        .upload-badge:hover { transform: scale(1.1); background: var(--primary-dark); }
+
+        /* --- Profile Info --- */
+        .info-group { text-align: left; margin-top: 25px; }
+        .info-label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 500; }
+        
+        .profile-edit-input {
+            width: 100%; font-size: 1.1rem; color: var(--dark-bg); font-weight: 600;
+            border: none; border-bottom: 2px solid var(--border-color); padding: 8px 0;
+            margin-bottom: 15px; outline: none; transition: 0.3s; background: transparent;
+        }
+        .profile-edit-input:focus { border-bottom-color: var(--primary-color); }
+        .profile-edit-input::placeholder { color: #cbd5e1; font-weight: 400; }
+
+        #pUserRole { color: var(--primary-color); font-size: 0.95rem; font-weight: 500; margin-bottom: 20px; display: inline-block; background: #f0fdf4; padding: 4px 12px; border-radius: 50px; border: 1px solid #bbf7d0; }
+
+        /* --- Save Button --- */
+        #saveProfileBtn {
+            width: 100%; padding: 16px; background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white; border: none; border-radius: 16px; font-weight: 600; cursor: pointer;
+            margin-top: 15px; font-size: 1.05rem; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.25);
+            transition: all 0.3s ease; display: none;
+        }
+        #saveProfileBtn:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(16, 185, 129, 0.35); }
+        #saveProfileBtn:active { transform: translateY(1px); }
+
+        hr { margin: 35px 0; border: 0; border-top: 1px dashed var(--border-color); }
+
+        /* --- Address Section --- */
+        .section-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-title { font-size: 1.1rem; font-weight: 600; color: var(--dark-bg); }
+        
+        .btn-add-addr { 
+            background: var(--primary-color); color: white; border: none; padding: 8px 16px; 
+            border-radius: 50px; font-size: 0.85rem; cursor: pointer; font-weight: 500; 
+            transition: 0.2s; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+        }
+        .btn-add-addr:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+        .address-item { 
+            background: var(--light-gray); padding: 20px; border-radius: 20px; margin-bottom: 15px; 
+            position: relative; border: 1px solid var(--border-color); border-left: 6px solid var(--primary-color); 
+            text-align: left; box-shadow: var(--shadow-sm); transition: 0.3s;
+        }
+        .address-item:hover { border-color: #cbd5e1; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        
+        .address-actions { position: absolute; top: 15px; right: 15px; display: flex; gap: 8px; }
+        .btn-edit-small { background: #eff6ff; border: 1px solid #bfdbfe; color: var(--info-color); padding: 4px 10px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 500; transition: 0.2s; }
+        .btn-edit-small:hover { background: var(--info-color); color: white; }
+        .btn-del-small { background: #fef2f2; border: 1px solid #fecdd3; color: var(--danger-color); padding: 4px 10px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 500; transition: 0.2s; }
+        .btn-del-small:hover { background: var(--danger-color); color: white; }
+
+        /* --- Address Form --- */
+        .address-form { 
+            display: none; background: var(--white); padding: 25px; border: 2px dashed #cbd5e1; 
+            border-radius: 24px; margin-top: 20px; text-align: left; animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .address-input { 
+            width: 100%; padding: 14px 16px; margin-bottom: 15px; border: 1px solid var(--border-color); 
+            border-radius: 14px; outline: none; font-size: 0.95rem; background: var(--light-gray); 
+            transition: 0.3s; color: var(--text-main);
+        }
+        .address-input:focus { border-color: var(--primary-color); background: var(--white); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
+
+        .btn-flex-row { display: flex; gap: 12px; margin-top: 10px; }
+        .btn-save-addr { flex: 2; background: var(--primary-color); color: white; border: none; padding: 14px; border-radius: 14px; cursor: pointer; font-weight: 600; font-size: 1rem; transition: 0.2s; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); }
+        .btn-save-addr:hover { background: var(--primary-dark); }
+        .btn-cancel-addr { flex: 1; background: #e2e8f0; color: var(--text-main); border: none; padding: 14px; border-radius: 14px; cursor: pointer; font-weight: 500; transition: 0.2s; }
+        .btn-cancel-addr:hover { background: #cbd5e1; }
+
+        /* --- Tank Card --- */
+        .tank-card {
+            background: #fef2f2; border: 1px solid #fecdd3; padding: 20px 25px; border-radius: 20px;
+            margin-top: 20px; text-align: left; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: inset 0 2px 4px rgba(239, 68, 68, 0.05); flex-wrap: wrap; gap: 15px;
+        }
+        .tank-val { color: var(--danger-color); font-size: 2.2rem; font-weight: 700; line-height: 1; }
+        .btn-report-lost {
+            background: var(--warning-color); color: white; border: none; padding: 10px 16px;
+            border-radius: 12px; font-weight: 600; font-size: 0.85rem; cursor: pointer; text-decoration: none;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25); transition: 0.2s; white-space: nowrap; text-align: center;
+        }
+        .btn-report-lost:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(245, 158, 11, 0.35); }
+
+        .btn-back-home { display: inline-block; margin-top: 30px; color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: color 0.2s; }
+        .btn-back-home:hover { color: var(--dark-bg); }
+
+        /* --- Responsive Mobile --- */
+        @media (max-width: 480px) {
+            .profile-container { padding: 0 15px; margin: 20px auto; }
+            .profile-card { padding: 30px 20px; border-radius: 28px; }
+            .profile-img-big { width: 120px; height: 120px; }
+            
+            .section-header-flex { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .btn-add-addr { width: 100%; text-align: center; padding: 10px; border-radius: 12px; }
+            
+            .address-item { padding: 15px; border-radius: 16px; padding-top: 45px; } /* เว้นที่ให้ปุ่ม Edit/Del */
+            .address-actions { top: 12px; right: 12px; }
+            
+            .tank-card { flex-direction: column; align-items: flex-start; padding: 15px; border-radius: 16px; }
+            .btn-report-lost { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="home.html" class="logo">💧 <span>ธ.ไทวัง</span></a>
+        <button class="btn-logout" onclick="window.logout()">ออกจากระบบ</button>
+    </nav>
+
+    <div class="profile-container">
+        <div class="profile-card">
+            <div class="avatar-wrapper">
+                <img id="pLargeAvatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="profile-img-big" alt="รูปโปรไฟล์">
+                <label for="uploadAvatar" class="upload-badge" title="เปลี่ยนรูปโปรไฟล์">📷</label>
+                <input type="file" id="uploadAvatar" accept="image/*" style="display: none;">
+            </div>
+
+            <div style="margin-bottom: 5px;">
+                <label class="info-label" style="text-align: center;">ชื่อผู้ใช้งาน</label>
+                <input type="text" id="pUserNameInput" class="profile-edit-input" style="text-align: center;" placeholder="ระบุชื่อของคุณ" oninput="showSaveBtn()">
+            </div>
+            <p id="pUserRole">สมาชิกของ ธ.ไทวัง</p>
+
+            <div id="tankStatusArea" class="tank-card" style="display: none;">
+                <div>
+                    <div class="info-label" style="color: #dc2626; margin-bottom: 5px; font-weight: 600;">📦 จำนวนถังน้ำที่ท่านยืมอยู่</div>
+                    <span id="pUserTanks" class="tank-val">0 <small style="font-size: 1rem; font-weight: 500;">ใบ</small></span>
+                </div>
+                <a href="User_ReportLost.html" class="btn-report-lost">⚠️ แจ้งถังหาย / จ่ายค่าปรับ</a>
+            </div>
+
+            <div class="info-group">
+                <div class="info-label">หมายเลขโทรศัพท์</div>
+                <input type="tel" id="pUserPhoneInput" class="profile-edit-input" placeholder="ระบุเบอร์โทรศัพท์" oninput="showSaveBtn()">
+            </div>
+
+            <button id="saveProfileBtn">บันทึกการเปลี่ยนแปลง</button>
+
+            <hr>
+
+            <div class="info-group">
+                <div class="section-header-flex">
+                    <span class="section-title">📍 ข้อมูลที่อยู่จัดส่งสินค้า</span>
+                    <button class="btn-add-addr" onclick="showAddressForm()">+ เพิ่มที่อยู่ใหม่</button>
+                </div>
+
+                <div id="addressForm" class="address-form">
+                    <h4 id="addrFormTitle" style="margin-bottom: 15px; color: var(--dark-bg); font-size: 1.1rem;">เพิ่มข้อมูลที่อยู่ใหม่</h4>
+                    <input type="text" id="addrName" class="address-input" placeholder="ระบุชื่อเรียกที่อยู่ (เช่น บ้านพัก, ที่ทำงาน)">
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 140px;">
+                            <label class="info-label">อำเภอ</label>
+                            <select id="addrAmphoe" class="address-input" onchange="toggleTambonInput()">
+                                <option value="คำชะอี">อำเภอคำชะอี</option>
+                                <option value="อื่นๆ">อำเภออื่นๆ (ระบุเอง)</option>
+                            </select>
+                            <input type="text" id="addrAmphoeOther" class="address-input" placeholder="ระบุชื่ออำเภอ" style="display: none; margin-top: -10px;">
+                        </div>
+                        <div style="flex: 1; min-width: 140px;">
+                            <label class="info-label">ตำบล</label>
+                            <select id="addrTambonSelect" class="address-input">
+                                <option value="">--- เลือกตำบล ---</option>
+                                <option value="คำชะอี">ตำบลคำชะอี</option>
+                                <option value="หนองเอี่ยน">ตำบลหนองเอี่ยน</option>
+                                <option value="บ้านซ่ง">ตำบลบ้านซ่ง</option>
+                                <option value="บ้านค้อ">ตำบลบ้านค้อ</option>
+                                <option value="บ้านเหล่า">ตำบลบ้านเหล่า</option>
+                                <option value="โพนงาม">ตำบลโพนงาม</option>
+                                <option value="เหล่าสร้างถ่อ">ตำบลเหล่าสร้างถ่อ</option>
+                                <option value="น้ำเที่ยง">ตำบลน้ำเที่ยง</option>
+                                <option value="คำบก">ตำบลคำบก</option>
+                            </select>
+                            <input type="text" id="addrTambonInput" class="address-input" placeholder="ระบุตำบล" style="display: none; margin-top: -10px;">
+                        </div>
+                    </div>
+                    <label class="info-label">รายละเอียดที่อยู่</label>
+                    <textarea id="addrDetail" class="address-input" style="height: 80px; resize: none;" placeholder="ระบุเลขที่บ้าน, หมู่บ้าน, จุดสังเกต"></textarea>
+                    
+                    <div class="btn-flex-row">
+                        <button id="btnSubmitAddr" onclick="saveNewAddress()" class="btn-save-addr">บันทึกข้อมูล</button>
+                        <button onclick="hideAddressForm()" class="btn-cancel-addr">ยกเลิก</button>
+                    </div>
+                </div>
+
+                <div id="addressList" style="margin-top: 15px;">
+                    <p style="text-align: center; color: var(--text-muted); font-size: 0.95rem; padding: 30px;">กำลังตรวจสอบข้อมูลที่อยู่...</p>
+                </div>
+            </div>
+
+            <a href="home.html" class="btn-back-home">← ย้อนกลับสู่หน้าหลัก</a>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+
+    <script type="module">
+        import { doc, updateDoc, query, collection, where, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+        
+        saveProfileBtn.onclick = async () => {
+            const newName = document.getElementById('pUserNameInput').value.trim();
+            const newPhone = document.getElementById('pUserPhoneInput').value.trim();
+            const newAvatar = document.getElementById('pLargeAvatar').src;
+            const oldPhone = localStorage.getItem('userPhone');
+
+            if (!newName || !newPhone) { alert("กรุณาระบุข้อมูลให้ครบถ้วน"); return; }
+
+            saveProfileBtn.disabled = true;
+            saveProfileBtn.innerText = "กำลังบันทึกข้อมูล...";
+
+            try {
+                const q = query(collection(window.db, "users"), where("phone", "==", oldPhone));
+                const querySnapshot = await getDocs(q);
+
+                if (!querySnapshot.empty) {
+                    const userDocId = querySnapshot.docs[0].id;
+                    
+                    await updateDoc(doc(window.db, "users", userDocId), {
+                        username: newName,
+                        phone: newPhone,
+                        avatarUrl: newAvatar
+                    });
+
+                    localStorage.setItem('userName', newName);
+                    localStorage.setItem('userPhone', newPhone);
+                    localStorage.setItem('userAvatar', newAvatar);
+
+                    alert("บันทึกการเปลี่ยนแปลงข้อมูลเรียบร้อยแล้ว");
+                    saveProfileBtn.style.display = 'none';
+                }
+            } catch (err) {
+                console.error(err);
+                alert("เกิดข้อผิดพลาด: " + err.message);
+            } finally {
+                saveProfileBtn.disabled = false;
+                saveProfileBtn.innerText = "บันทึกการเปลี่ยนแปลง";
+            }
+        };
+
+        window.showSaveBtn = () => { saveProfileBtn.style.display = 'block'; };
+
+        const uploadInput = document.getElementById('uploadAvatar');
+        uploadInput.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 1048576) { alert("ขนาดไฟล์ใหญ่เกิน 1MB"); return; }
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    document.getElementById('pLargeAvatar').src = event.target.result;
+                    showSaveBtn();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 🌟 ฟังก์ชันนับถังค้างแบบใหม่ (ดึงค่ายอดสั่งที่มากที่สุด) ที่แม่นยำขึ้น 🌟
+        function startTrackingTanks(phone) {
+            if(!window.db) return;
+            
+            const q = query(collection(window.db, "orders"), where("customerPhone", "==", phone));
+            
+            onSnapshot(q, (snapshot) => {
+                let maxOrderedInSingleRound = 0; 
+                let totalLostPaid = 0; 
+
+                snapshot.forEach(doc => {
+                    const order = doc.data();
+                    let tanksInThisOrder = 0;
+                    
+                    // คำนวณจำนวนถังในบิลนี้
+                    if (order.items && Array.isArray(order.items)) {
+                        order.items.forEach(item => {
+                            if (item.name && (item.name.includes("ถัง") || item.name.includes("ยืม"))) {
+                                tanksInThisOrder += parseInt(item.qty || 0, 10);
+                            }
+                        });
+                    }
+
+                    if (tanksInThisOrder > maxOrderedInSingleRound) {
+                        maxOrderedInSingleRound = tanksInThisOrder;
+                    }
+
+                    // หักลบจำนวนถังที่ลูกค้าแจ้งหายและจ่ายค่าปรับไปแล้ว
+                    if (order.lostTankQty && order.lostTankQty > 0) {
+                        // ตรวจสอบว่าจ่ายเงินค่าปรับไปแล้วหรือยัง
+                        const isPaid = order.paymentSlip || order.finePaymentSlip || (order.paymentStatus && order.paymentStatus.includes('เรียบร้อย')) || order.status === 'completed';
+                        if (isPaid) {
+                            totalLostPaid += parseInt(order.lostTankQty, 10);
+                        }
+                    }
+                });
+
+                let currentPendingTanks = maxOrderedInSingleRound - totalLostPaid;
+                if(currentPendingTanks < 0) currentPendingTanks = 0;
+
+                const tankArea = document.getElementById('tankStatusArea');
+                const tankVal = document.getElementById('pUserTanks');
+
+                // 🌟 บังคับให้แสดงกล่องเสมอ เพื่อความสบายใจของลูกค้า (แม้จะเป็น 0 ใบ)
+                if (tankArea) tankArea.style.display = 'flex';
+                if (tankVal) tankVal.innerHTML = `${currentPendingTanks} <small style="font-size: 1rem; font-weight: 500;">ใบ</small>`;
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const userName = localStorage.getItem('userName');
+            const userPhone = localStorage.getItem('userPhone');
+            const userAvatar = localStorage.getItem('userAvatar');
+
+            if (userName) document.getElementById('pUserNameInput').value = userName;
+            if (userPhone) {
+                document.getElementById('pUserPhoneInput').value = userPhone;
+                
+                const waitDb = setInterval(() => {
+                    if(window.db){
+                        clearInterval(waitDb);
+                        startTrackingTanks(userPhone); 
+                    }
+                }, 500);
+            }
+            if (userAvatar && userAvatar !== 'null') document.getElementById('pLargeAvatar').src = userAvatar;
+        });
+    </script>
+
+    <script>
+        window.editAddressId = null; 
+        window.toggleTambonInput = () => {
+            const amphoeSelect = document.getElementById('addrAmphoe');
+            const amphoeOther = document.getElementById('addrAmphoeOther');
+            const tambonSelect = document.getElementById('addrTambonSelect');
+            const tambonInput = document.getElementById('addrTambonInput');
+            if (amphoeSelect.value === 'อื่นๆ') {
+                amphoeOther.style.display = 'block';
+                tambonSelect.style.display = 'none';
+                tambonInput.style.display = 'block';
+            } else {
+                amphoeOther.style.display = 'none';
+                tambonSelect.style.display = 'block';
+                tambonInput.style.display = 'none';
+            }
+        };
+
+        window.showAddressForm = () => {
+            window.editAddressId = null; 
+            document.getElementById('addressForm').style.display = 'block';
+            document.getElementById('addrName').value = '';
+            document.getElementById('addrAmphoe').value = 'คำชะอี';
+            toggleTambonInput();
+        };
+
+        window.hideAddressForm = () => {
+            document.getElementById('addressForm').style.display = 'none';
+        };
+    </script>
+</body>
+</html>

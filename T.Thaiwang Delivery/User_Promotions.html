@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โปรโมชั่นสุดพิเศษ | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --white: #ffffff;
+            --border: #e2e8f0;
+            --accent: #f59e0b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+
+        body { background: var(--light); color: var(--dark); padding-bottom: 50px; }
+
+        /* --- Navigation --- */
+        .nav-header {
+            background: var(--white);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .btn-back { text-decoration: none; color: var(--dark); font-weight: 500; display: flex; align-items: center; gap: 5px; }
+
+        /* --- Header Section --- */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            margin-bottom: 30px;
+        }
+        .hero-section h1 { font-size: 2rem; margin-bottom: 10px; }
+        .hero-section p { opacity: 0.9; font-weight: 300; }
+
+        /* --- Promo Grid --- */
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        .promo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; }
+
+        /* --- Promo Card --- */
+        .promo-card {
+            background: var(--white);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            transition: 0.3s;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+        .promo-card:hover { transform: translateY(-10px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+
+        .promo-img-box { width: 100%; height: 200px; background: #eee; position: relative; }
+        .promo-img-box img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .discount-tag {
+            position: absolute; top: 15px; right: 15px;
+            background: #ef4444; color: white; padding: 5px 15px;
+            border-radius: 50px; font-weight: 700; font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+        }
+
+        .promo-info { padding: 25px; }
+        .promo-info h3 { font-size: 1.25rem; margin-bottom: 10px; color: var(--dark); }
+        .product-target { color: var(--primary); font-weight: 600; font-size: 0.9rem; margin-bottom: 15px; display: block; }
+        
+        .condition-box {
+            background: var(--light);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .btn-order {
+            display: block; width: 100%; background: var(--primary); color: white;
+            text-align: center; text-decoration: none; padding: 12px;
+            border-radius: 12px; font-weight: 600; transition: 0.3s;
+        }
+        .btn-order:hover { background: var(--primary-dark); }
+
+        /* --- Empty State --- */
+        .empty-promo { text-align: center; padding: 100px 20px; color: #94a3b8; }
+        .empty-promo span { font-size: 4rem; display: block; margin-bottom: 10px; }
+
+        @media (max-width: 600px) {
+            .hero-section { padding: 30px 15px; }
+            .hero-section h1 { font-size: 1.5rem; }
+            .promo-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="nav-header">
+        <a href="home.html" class="btn-back">⬅ กลับหน้าหลัก</a>
+        <div style="font-weight: 700; color: var(--primary);">ธ.ไทวัง</div>
+    </nav>
+
+    <header class="hero-section">
+        <h1>🎁 โปรโมชั่นพิเศษเพื่อคุณ</h1>
+        <p>สั่งน้ำดื่มวันนี้ รับส่วนลดคุ้มค่า ยิ่งซื้อเยอะยิ่งลดเยอะ!</p>
+    </header>
+
+    <div class="container">
+        <div id="promoDisplay" class="promo-grid">
+            </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    <script type="module">
+        import { collection, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        
+        const db = window.db;
+        const promoDisplay = document.getElementById('promoDisplay');
+
+        // 1. ดึงข้อมูลสินค้าทั้งหมดเพื่อเอารูปภาพ
+        async function getProductMap() {
+            const productMap = {};
+            const querySnapshot = await getDocs(collection(db, "products"));
+            querySnapshot.forEach((doc) => {
+                const p = doc.data();
+                productMap[p.name] = p.imageUrl || 'https://via.placeholder.com/300?text=No+Image';
+            });
+            return productMap;
+        }
+
+        // 2. โหลดโปรโมชั่นมาแสดง
+        async function loadPromotions() {
+            const productMap = await getProductMap();
+
+            onSnapshot(collection(db, "promotions"), (snapshot) => {
+                let html = '';
+                if (snapshot.empty) {
+                    promoDisplay.innerHTML = `
+                        <div class="empty-promo" style="grid-column: 1/-1;">
+                            <span>🏷️</span>
+                            <p>ขณะนี้ยังไม่มีโปรโมชั่นใหม่ๆ ติดตามได้เร็วๆ นี้</p>
+                        </div>`;
+                    return;
+                }
+
+                snapshot.forEach((doc) => {
+                    const p = doc.data();
+                    const productImg = productMap[p.productName] || 'https://via.placeholder.com/300?text=ธ.ไทวัง';
+                    
+                    html += `
+                        <div class="promo-card">
+                            <div class="discount-tag">ลด ฿${p.discountAmount}</div>
+                            <div class="promo-img-box">
+                                <img src="${productImg}" alt="${p.productName}">
+                            </div>
+                            <div class="promo-info">
+                                <span class="product-target">เฉพาะสินค้า: ${p.productName}</span>
+                                <h3>${p.promoName}</h3>
+                                <div class="condition-box">
+                                    📢 เงื่อนไข: สั่งซื้อครบ <b>${p.minQty}</b> แพ็ค/ถัง ขึ้นไป รับส่วนลดท้ายบิลทันที!
+                                </div>
+                                <a href="home.html" class="btn-order">🛒 สั่งซื้อสินค้าชิ้นนี้</a>
+                            </div>
+                        </div>
+                    `;
+                });
+                promoDisplay.innerHTML = html;
+            });
+        }
+
+        loadPromotions();
+    </script>
+</body>
+</html>

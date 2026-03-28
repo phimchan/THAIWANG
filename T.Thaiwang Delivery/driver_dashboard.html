@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ระบบงานคนขับ | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #10b981; 
+            --primary-dark: #059669;
+            --dark: #1e293b; 
+            --light: #f1f5f9; 
+            --white: #ffffff; 
+            --danger: #ef4444; 
+            --warning: #f59e0b; 
+            --info: #3b82f6; 
+            --gray: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 2px 10px rgba(0,0,0,0.03);
+            --shadow-md: 0 10px 25px rgba(0,0,0,0.05);
+            --shadow-lg: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--light); color: var(--dark); padding-bottom: 60px; overflow-x: hidden; }
+
+        /* --- Header --- */
+        .driver-header { 
+            background: linear-gradient(135deg, var(--dark), #334155); 
+            color: white; 
+            padding: 30px 0 30px 0; 
+            border-radius: 0 0 30px 30px; 
+            position: sticky; 
+            top: 0; 
+            z-index: 2000; 
+            box-shadow: var(--shadow-lg); 
+        }
+        .header-flex { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            max-width: 750px; 
+            margin: 0 auto; 
+            padding: 0 20px;
+        }
+        .profile-section { display: flex; align-items: center; gap: 16px; flex: 1; }
+        
+        .avatar-container { position: relative; width: 64px; height: 64px; cursor: pointer; flex-shrink: 0; }
+        .avatar-img { width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--white); object-fit: cover; background: #cbd5e1; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+        .edit-badge { position: absolute; bottom: -2px; right: -2px; background: var(--primary); width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--white); font-size: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        
+        .driver-name { font-size: 1.2rem; font-weight: 600; line-height: 1.2; display: block; letter-spacing: 0.2px; }
+        .driver-quote { font-size: 0.85rem; color: #a7f3d0; font-style: italic; display: block; margin-top: 2px; font-weight: 300; }
+        #dArea { font-size: 0.75rem; opacity: 0.9; margin-top: 6px; background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 20px; display: inline-block; letter-spacing: 0.5px;}
+        
+        .logout-circle { width: 40px; height: 40px; border-radius: 12px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fca5a5; transition: 0.2s; font-size: 1.1rem; flex-shrink: 0; }
+        .logout-circle:active { transform: scale(0.9); }
+
+        /* --- Date Picker Card --- */
+        .date-picker-card {
+            max-width: 710px;
+            margin: 20px auto 15px auto; 
+            padding: 12px 20px;
+            background: var(--white);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 100; 
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            width: calc(100% - 40px);
+        }
+        .date-picker-card input {
+            margin: 0; padding: 10px 15px; border-radius: 12px; flex: 1;
+            border: 1px solid var(--border); outline: none; background: var(--light);
+            font-family: inherit; font-size: 0.95rem; color: var(--dark);
+        }
+
+        /* --- Tabs --- */
+        .tab-container { 
+            display: flex; 
+            background: var(--white); 
+            max-width: 710px; 
+            margin: 0 auto 25px auto; 
+            width: calc(100% - 40px);
+            padding: 6px; 
+            border-radius: 18px; 
+            position: sticky; 
+            top: 130px; 
+            z-index: 1999; 
+            box-shadow: var(--shadow-sm); 
+            border: 1px solid var(--border); 
+        }
+        .tab-btn { flex: 1; padding: 12px 10px; border: none; border-radius: 14px; cursor: pointer; font-weight: 500; font-size: 0.95rem; transition: all 0.3s ease; color: var(--gray); background: transparent; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .tab-btn.active { background: var(--light); color: var(--primary-dark); font-weight: 600; }
+        .tab-count { font-size: 0.75rem; background: #e2e8f0; padding: 2px 8px; border-radius: 10px; font-weight: 600; color: var(--gray); transition: 0.3s; }
+        .tab-btn.active .tab-count { background: var(--primary); color: white; }
+
+        .tab-content { display: none; max-width: 750px; margin: 0 auto; padding: 0 20px; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Job Cards --- */
+        .job-card { background: var(--white); border-radius: 20px; padding: 22px; margin-bottom: 20px; box-shadow: var(--shadow-md); border: none; border-left: 5px solid var(--primary); position: relative; transition: 0.3s; z-index: 100;}
+        .job-card.shipping { border-left-color: var(--info); background: #f0f9ff; border: 1px solid #bae6fd; border-left: 5px solid var(--info);}
+        .job-card.fine { border-left-color: var(--danger); }
+        .job-card.packing { border-left-color: #a855f7; }
+        
+        .card-header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px dashed var(--border); }
+        
+        .badges-wrapper { display: flex; gap: 6px; flex-direction: column; align-items: flex-end;}
+        .badge { font-size: 0.75rem; padding: 6px 14px; border-radius: 50px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;}
+        
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .badge-new { background: var(--danger); color: white; border: none; animation: pulse-red 1.5s infinite; font-size: 0.8rem; padding: 6px 16px;}
+
+        .pay-cod { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+        .pay-paid { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+
+        .stat-pending { background: #fef2f2; color: #ef4444; border: 1px solid #fecdd3; }
+        .stat-shipping { background: #eff6ff; color: #3b82f6; border: 1px solid #bfdbfe; }
+        .stat-completed { background: #f0fdf4; color: #10b981; border: 1px solid #bbf7d0; }
+        .stat-packing { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+
+        .job-info-item { font-size: 0.95rem; color: var(--text-main); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; font-weight: 500;}
+        .address-box { font-size: 0.95rem; color: var(--dark); background: #f8fafc; padding: 14px 18px; border-radius: 14px; margin: 12px 0; border: 1px solid #e2e8f0; line-height: 1.5; display: flex; gap: 8px; align-items: flex-start;}
+        .job-card.shipping .address-box { background: #ffffff; border-color: #bae6fd; } 
+        
+        .items-list { background: #f0fdf4; padding: 16px 20px; border-radius: 14px; font-size: 0.95rem; margin: 15px 0; border: 1px solid #bbf7d0; color: #166534; line-height: 1.6;}
+        .items-list > div:first-child { font-size:0.85rem; color:var(--gray); font-weight:600; margin-bottom:8px; border-bottom: 1px solid rgba(22, 101, 52, 0.1); padding-bottom: 6px; }
+        .items-list > div:not(:first-child) { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed rgba(22, 101, 52, 0.15); }
+        .items-list > div:last-child { border-bottom: none; padding-bottom: 0; }
+        .items-list b { background: #dcfce7; padding: 4px 12px; border-radius: 20px; font-size: 0.95rem; color: #166534; border: 1px solid rgba(22, 101, 52, 0.1); }
+        .job-card.shipping .items-list { background: #ffffff; border-color: #bae6fd; color: #0369a1;}
+        .job-card.shipping .items-list b { background: #e0f2fe; color: #0369a1; border-color: rgba(3, 105, 161, 0.1);}
+
+        .auto-fine-box { background: #fff1f2; border: 1px solid #fecdd3; padding: 14px; border-radius: 14px; margin-bottom: 15px; display: flex; flex-direction: column; gap: 4px;}
+        .auto-fine-box.success { background: #f0fff4; border-color: #bbf7d0; }
+
+        /* 🌟 Style ยอดรวมเงินสุทธิ (เพิ่มใหม่) 🌟 */
+        .net-price-box { 
+            background: #fffbeb; border: 2px solid #fde68a; padding: 15px; border-radius: 16px; margin: 15px 0; 
+            display: flex; justify-content: space-between; align-items: center; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .net-price-label { font-size: 0.9rem; font-weight: 600; color: #92400e; }
+        .net-price-value { font-size: 1.3rem; font-weight: 800; color: #b45309; }
+
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        .btn { padding: 14px 10px; border-radius: 14px; border: none; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.95rem; text-decoration: none; transition: all 0.2s ease; outline: none; }
+        .btn:active { transform: scale(0.96); }
+        
+        .btn-call { background: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; }
+        .btn-map { background: #dbeafe; color: #2563eb; border: 1px solid #bfdbfe; }
+        
+        .btn-status { background: var(--dark); color: white; grid-column: span 2; box-shadow: 0 4px 15px rgba(15, 23, 42, 0.15); font-size: 1.1rem; padding: 18px; border-radius: 16px;}
+        .btn-status.finish { background: var(--primary); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25); }
+        .btn-status.shipping { background: var(--info); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25); }
+        
+        .btn-report { background: transparent; color: var(--gray); grid-column: span 2; font-size: 0.9rem; border: none; margin-top: 5px; text-decoration: underline; padding: 5px; font-weight: 400;}
+        .btn-report:hover { color: var(--danger); }
+
+        .modal { display: none; position: fixed; z-index: 3000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); }
+        .modal-content { background: white; position: absolute; bottom: 0; width: 100%; padding: 30px 25px 40px 25px; border-radius: 30px 30px 0 0; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 -10px 25px rgba(0,0,0,0.1); }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .modal-input { width: 100%; padding: 16px 18px; border: 1px solid var(--border); border-radius: 16px; margin: 8px 0 16px 0; font-size: 1rem; background: var(--light); outline: none; }
+        
+        .empty-state { text-align: center; padding: 70px 20px; color: var(--gray); font-size: 1rem; }
+
+        @media (max-width: 480px) {
+            .driver-header { padding: 25px 0 25px 0; border-radius: 0 0 25px 25px; } 
+            .header-flex { padding: 0 15px; }
+            .date-picker-card { margin: 20px 15px 15px 15px; width: auto; padding: 10px 15px; }
+            .tab-container { margin: 0 15px 20px 15px; width: auto; top: 120px; }
+            .btn-grid { gap: 10px; }
+            .btn { font-size: 0.9rem; padding: 12px 8px; }
+            .btn-status { padding: 15px; font-size: 1rem;}
+            .card-header-row { flex-direction: column; gap: 10px; }
+            .badges-wrapper { align-items: flex-start; flex-direction: row; flex-wrap: wrap;}
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="notifySound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+
+    <div class="driver-header" id="topHeader">
+        <div class="header-flex">
+            <div class="profile-section">
+                <div class="avatar-container" onclick="openProfileModal()">
+                    <img id="dImg" src="https://cdn-icons-png.flaticon.com/512/147/147144.png" class="avatar-img" alt="Profile">
+                    <div class="edit-badge">✏️</div>
+                </div>
+                <div>
+                    <span class="driver-name" id="dName">พนักงาน</span>
+                    <span class="driver-quote" id="dQuote">"บริการด้วยใจ"</span>
+                    <div id="dArea">📍 กำลังโหลดเขต...</div>
+                </div>
+            </div>
+            <div class="logout-circle" onclick="driverLogout()">🚪</div>
+        </div>
+    </div>
+
+    <div class="date-picker-card">
+        <span style="font-weight: 600; color: var(--dark); font-size: 0.95rem;">📅 วันที่:</span>
+        <input type="date" id="driverFilterDate" onchange="renderDriverOrders()">
+    </div>
+
+    <div class="tab-container">
+        <button class="tab-btn active" onclick="switchTab('current', this)">งานค้าง <span class="tab-count" id="count-current">0</span></button>
+        <button class="tab-btn" onclick="switchTab('history', this)">ประวัติสำเร็จ <span class="tab-count" id="count-history">0</span></button>
+    </div>
+
+    <div id="tab-current" class="tab-content active"><div id="container-current"></div></div>
+    <div id="tab-history" class="tab-content"><div id="container-history"></div></div>
+
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <h3>แก้ไขโปรไฟล์ 👤</h3>
+            <div style="position: relative; width: 90px; height: 90px; margin: 10px auto 20px auto;">
+                <img id="modalPreviewImg" src="" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary);">
+                <label for="uploadAvatarFile" style="position: absolute; bottom: 0; right: 0; background: var(--primary); color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; border: 2px solid var(--white);">📷</label>
+                <input type="file" id="uploadAvatarFile" accept="image/*" style="display: none;">
+            </div>
+            <input type="text" id="newQuote" class="modal-input" placeholder="คำคมประจำตัว">
+            <button class="btn btn-status finish" style="width: 100%;" onclick="saveProfile()">บันทึกข้อมูล</button>
+            <button class="btn" style="background:var(--light); margin-top: 10px; width:100%; color:var(--dark);" onclick="closeProfileModal()">ยกเลิก</button>
+        </div>
+    </div>
+
+    <div id="fineModal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--danger);">⚠️ แจ้งถังชำรุด/หาย</h3>
+            <p style="font-size: 0.85rem; color: var(--gray); margin-bottom: 10px;">*ลูกค้าจะต้องชำระเงินค่าปรับเพิ่ม</p>
+            <input type="number" id="fQty" class="modal-input" placeholder="ระบุจำนวนถัง (ใบ)">
+            <input type="number" id="fPrice" class="modal-input" placeholder="ระบุยอดเงินค่าปรับ (บาท)">
+            <textarea id="fNote" class="modal-input" style="height: 90px; resize: none;" placeholder="ระบุหมายเหตุเพิ่มเติม (ถ้ามี)..."></textarea>
+            <button class="btn btn-status finish" style="width: 100%; background: var(--danger); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.25);" onclick="confirmFine()">ยืนยันแจ้งปรับ</button>
+            <button class="btn" style="background:var(--light); margin-top: 10px; width:100%; color:var(--dark);" onclick="closeFineModal()">ยกเลิก</button>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    <script type="module">
+        import { collection, query, where, onSnapshot, doc, updateDoc, getDocs, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        let myDriverInfo = null;
+        let selectedOrderId = null;
+        let currentBase64Image = null;
+        let allDriverOrdersData = [];
+
+        const normalize = (str) => str ? str.toString().replace(/อำเภอ|อ\.|ตำบล|ต\./g, "").trim() : "";
+
+        function checkAuth() {
+            const data = localStorage.getItem('driverLogged');
+            if (!data) { window.location.href = 'driver_login.html'; return; }
+            myDriverInfo = JSON.parse(data);
+            
+            document.getElementById('dName').innerText = myDriverInfo.name;
+            document.getElementById('dImg').src = myDriverInfo.avatarUrl || 'https://cdn-icons-png.flaticon.com/512/147/147144.png';
+            document.getElementById('dQuote').innerText = myDriverInfo.quote || '"บริการด้วยใจ"';
+            document.getElementById('dArea').innerText = `📍 อ.${myDriverInfo.amphoe} ${myDriverInfo.zone ? 'ต.'+myDriverInfo.zone : '(ทั้งอำเภอ)'}`;
+            
+            const todayDate = new Date();
+            document.getElementById('driverFilterDate').value = `${todayDate.getFullYear()}-${String(todayDate.getMonth()+1).padStart(2,'0')}-${String(todayDate.getDate()).padStart(2,'0')}`;
+
+            listenToOrders();
+        }
+
+        function listenToOrders() {
+            if (!window.db) { setTimeout(listenToOrders, 500); return; }
+            const q = query(collection(window.db, "orders"), orderBy("createdAt", "desc"));
+            
+            let isFirstLoad = true;
+
+            onSnapshot(q, (snapshot) => {
+                if (!isFirstLoad) {
+                    let hasNewOrder = false;
+                    snapshot.docChanges().forEach((change) => {
+                        if (change.type === "added") {
+                            const ord = change.doc.data();
+                            const dAmphoe = normalize(myDriverInfo.amphoe);
+                            const dZone = normalize(myDriverInfo.zone);
+                            const orderAddr = ord.address || "";
+                            
+                            if (orderAddr.includes(dAmphoe) && (!dZone || orderAddr.includes(dZone))) {
+                                if (ord.status === 'pending' || ord.status === 'paid' || ord.status === 'packing') {
+                                    hasNewOrder = true;
+                                }
+                            }
+                        }
+                    });
+
+                    if (hasNewOrder) {
+                        const sound = document.getElementById('notifySound');
+                        if (sound) {
+                            sound.currentTime = 0;
+                            sound.play().catch(e => console.log("รอคนขับกดหน้าจอ 1 ครั้งก่อนถึงจะมีเสียง"));
+                        }
+                    }
+                }
+                isFirstLoad = false;
+
+                allDriverOrdersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderDriverOrders(); 
+            });
+        }
+
+        window.renderDriverOrders = () => {
+            let currentHtml = ''; let historyHtml = '';
+            let cCount = 0; let hCount = 0;
+            const selectedDateStr = document.getElementById('driverFilterDate').value; 
+
+            allDriverOrdersData.forEach(ord => {
+                const id = ord.id;
+                const dAmphoe = normalize(myDriverInfo.amphoe);
+                const dZone = normalize(myDriverInfo.zone);
+                const orderAddr = ord.address || "";
+                
+                const inAmphoe = orderAddr.includes(dAmphoe);
+                const inZone = !dZone || orderAddr.includes(dZone);
+
+                if (inAmphoe && inZone) {
+                    let dateObj = ord.createdAt?.toDate ? ord.createdAt.toDate() : new Date(ord.createdAt);
+                    const timeStr = dateObj.toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit'});
+                    
+                    let yy = dateObj.getFullYear();
+                    let mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+                    let dd = String(dateObj.getDate()).padStart(2, '0');
+                    const ordDateStr = `${yy}-${mm}-${dd}`;
+
+                    if (selectedDateStr && ordDateStr !== selectedDateStr) return;
+                    
+                    let itemsHtml = ord.items ? ord.items.map(item => `<div><span>• ${item.name}</span> <b style="float: right;">x ${item.qty}</b></div>`).join('') : (ord.productName || 'ไม่พบข้อมูลสินค้า');
+
+                    const lat = ord.location?.lat ? parseFloat(ord.location.lat) : null;
+                    const lng = ord.location?.lng ? parseFloat(ord.location.lng) : null;
+
+                    let autoFineHtml = '';
+                    if (ord.lostTankFine && ord.lostTankFine > 0) {
+                        const isFinePaid = ord.finePaymentSlip || ord.fineStatus === 'paid' || (ord.paymentStatus && ord.paymentStatus.includes('เรียบร้อย') && ord.paymentMethod !== 'เก็บเงินปลายทาง');
+                        if (isFinePaid) {
+                            autoFineHtml = `<div class="auto-fine-box success"><b style="color:#166534;">✅ ลูกค้าเคลียร์ค่าถังหายแล้ว</b><small>จำนวน ${ord.lostTankQty || 0} ใบ</small></div>`;
+                        } else {
+                            autoFineHtml = `<div class="auto-fine-box"><b style="color:#e11d48;">🚨 ลูกค้าค้างค่าปรับถังหาย: ฿${ord.lostTankFine}</b><small>ถังหาย ${ord.lostTankQty || 0} ใบ</small></div>`;
+                        }
+                    }
+
+                    // 🌟 ส่วนที่เพิ่มใหม่: ยอดสุทธิที่ลูกค้าต้องจ่าย 🌟
+                    const netPrice = parseFloat(ord.totalPrice || 0);
+                    const netPriceHtml = `
+                        <div class="net-price-box">
+                            <span class="net-price-label">💰 ยอดสุทธิที่ต้องชำระ:</span>
+                            <span class="net-price-value">฿${netPrice.toLocaleString()}</span>
+                        </div>
+                    `;
+
+                    const isPaidAll = ord.paymentSlip || (ord.paymentStatus && ord.paymentStatus.includes('เรียบร้อย'));
+                    const payBadge = isPaidAll ? '<span class="badge pay-paid">💸 จ่ายเงินแล้ว</span>' : '<span class="badge pay-cod">🚚 เก็บปลายทาง</span>';
+                    
+                    let statusBadge = '';
+                    const diffMinutes = (new Date() - dateObj) / 60000;
+                    if (diffMinutes < 15 && (ord.status === 'pending' || ord.status === 'paid')) {
+                        statusBadge = '<span class="badge badge-new">🆕 ออเดอร์ใหม่!</span>';
+                    } else if (ord.status === 'packing') {
+                        statusBadge = '<span class="badge stat-packing">📦 ร้านแพ็คของแล้ว</span>';
+                    } else if (ord.status === 'shipping') {
+                        statusBadge = '<span class="badge stat-shipping">🏃‍♂️ กำลังจัดส่ง</span>';
+                    } else if (ord.status === 'completed') {
+                        statusBadge = '<span class="badge stat-completed">✅ ส่งสำเร็จ</span>';
+                    } else {
+                        statusBadge = '<span class="badge stat-pending">⏳ รอรับงาน</span>';
+                    }
+
+                    const cardHtml = `
+                        <div class="job-card ${ord.status === 'shipping' ? 'shipping' : ''} ${ord.status === 'packing' ? 'packing' : ''}">
+                            <div class="card-header-row">
+                                <div>
+                                    <strong style="font-size:1.15rem; display:block; color: var(--dark);">👤 ${ord.customerName}</strong>
+                                    <small style="color:var(--gray); font-size: 0.85rem;">${timeStr} น. | ${ord.paymentMethod}</small>
+                                </div>
+                                <div class="badges-wrapper">
+                                    ${statusBadge}
+                                    ${payBadge}
+                                </div>
+                            </div>
+                            
+                            ${autoFineHtml}
+                            ${netPriceHtml} <div class="job-info-item">📅 นัดส่ง: <span style="color: var(--primary-dark); font-weight: 600; margin-left: 5px;">${ord.deliveryDate || 'วันนี้'} (${ord.deliveryPeriod || 'ด่วน'})</span></div>
+                            <div class="address-box"><span>📍</span> <span>${ord.address}</span></div>
+                            
+                            <div class="items-list">
+                                <div style="font-size:0.85rem; color:var(--gray); font-weight:600; margin-bottom:8px;">รายการที่สั่ง:</div>
+                                ${itemsHtml}
+                            </div>
+
+                            ${ord.status !== 'completed' ? `
+                                <div class="btn-grid">
+                                    <a href="tel:${ord.customerPhone}" class="btn btn-call">📞 โทรหาลูกค้า</a>
+                                    <button class="btn btn-map" onclick="openNav(${lat}, ${lng}, '${ord.address}')">🗺️ นำทางพิกัด</button>
+                                    
+                                    ${ord.status === 'pending' || ord.status === 'paid' || ord.status === 'pending_fine' || ord.status === 'packing'
+                                        ? `<button class="btn btn-status shipping" onclick="updateStatus('${id}', 'shipping')">🚚 กดเพื่อเริ่มจัดส่ง</button>`
+                                        : `<button class="btn btn-status finish" onclick="updateStatus('${id}', 'completed')">✅ ถ่ายรูป/ส่งสำเร็จ</button>`
+                                    }
+                                    <button class="btn btn-report" onclick="openFineModal('${id}')">แจ้งถังหาย/ชำรุด (หน้างาน)</button>
+                                </div>
+                            ` : `<div style="text-align:right; color:var(--primary); font-weight:600; font-size:0.95rem; padding-top:15px; border-top:1px dashed var(--border);">✨ ส่งสำเร็จเมื่อ ${timeStr}</div>`}
+                        </div>`;
+
+                    if (ord.status === 'completed') {
+                        historyHtml += cardHtml; hCount++; 
+                    } else if (ord.status !== 'cancelled') {
+                        currentHtml += cardHtml; cCount++;
+                    }
+                }
+            });
+
+            document.getElementById('container-current').innerHTML = currentHtml || '<div class="empty-state">ไม่มีงานค้างในวันที่เลือก 🎉</div>';
+            document.getElementById('container-history').innerHTML = historyHtml || '<div class="empty-state">ไม่มีประวัติส่งสำเร็จในวันที่เลือก</div>';
+            document.getElementById('count-current').innerText = cCount;
+            document.getElementById('count-history').innerText = hCount;
+        }
+
+        window.openNav = (lat, lng, addr) => {
+            if (lat && lng) {
+                window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`, '_blank');
+            } else {
+                window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addr)}&travelmode=driving`, '_blank');
+            }
+        };
+
+        window.updateStatus = async (id, status) => {
+            if (confirm("ยืนยันการเปลี่ยนสถานะออเดอร์นี้?")) {
+                await updateDoc(doc(window.db, "orders", id), { status: status });
+                document.getElementById('topHeader').scrollIntoView({ behavior: 'smooth' });
+            }
+        };
+
+        window.driverLogout = () => { localStorage.removeItem('driverLogged'); window.location.href = 'driver_login.html'; };
+
+        window.openProfileModal = () => {
+            document.getElementById('modalPreviewImg').src = myDriverInfo.avatarUrl || 'https://cdn-icons-png.flaticon.com/512/147/147144.png';
+            document.getElementById('newQuote').value = myDriverInfo.quote || '';
+            document.getElementById('profileModal').style.display = 'block';
+        };
+        window.closeProfileModal = () => { document.getElementById('profileModal').style.display = 'none'; };
+        document.getElementById('uploadAvatarFile').onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => { currentBase64Image = ev.target.result; document.getElementById('modalPreviewImg').src = currentBase64Image; };
+                reader.readAsDataURL(file);
+            }
+        };
+        window.saveProfile = async () => {
+            const q = query(collection(window.db, "drivers"), where("phone", "==", myDriverInfo.phone));
+            const snap = await getDocs(q);
+            if (!snap.empty) {
+                const updateData = { quote: document.getElementById('newQuote').value };
+                if (currentBase64Image) updateData.avatarUrl = currentBase64Image;
+                await updateDoc(doc(window.db, "drivers", snap.docs[0].id), updateData);
+                myDriverInfo = { ...myDriverInfo, ...updateData };
+                localStorage.setItem('driverLogged', JSON.stringify(myDriverInfo));
+                checkAuth(); closeProfileModal(); alert("บันทึกข้อมูลเรียบร้อยแล้ว");
+            }
+        };
+
+        window.switchTab = (type, el) => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('tab-' + type).classList.add('active');
+        };
+
+        window.openFineModal = (id) => { selectedOrderId = id; document.getElementById('fineModal').style.display = 'block'; };
+        window.closeFineModal = () => { document.getElementById('fineModal').style.display = 'none'; };
+        window.confirmFine = async () => {
+            const qty = document.getElementById('fQty').value;
+            const price = document.getElementById('fPrice').value;
+            if (!qty || !price) return alert("กรุณาระบุข้อมูลให้ครบถ้วน");
+            await updateDoc(doc(window.db, "orders", selectedOrderId), {
+                status: 'pending_fine',
+                driverReport: { tanksLost: qty, fineAmount: price, note: document.getElementById('fNote').value, time: new Date() }
+            });
+            alert("ส่งข้อมูลแจ้งปรับเรียบร้อยแล้ว กรุณารอลูกค้าชำระเงิน"); closeFineModal();
+        };
+
+        checkAuth();
+    </script>
+</body>
+</html>

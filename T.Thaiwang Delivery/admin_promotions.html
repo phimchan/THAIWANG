@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการโปรโมชั่น | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- ใช้ CSS ชุดเดียวกับหน้า admin.html ที่เตงส่งมา --- */
+        :root {
+            --primary-color: #50C878; 
+            --primary-dark: #3dae63;
+            --dark-bg: #0f172a; 
+            --sidebar-bg: #1e293b;
+            --light-bg: #f8fafc;
+            --info-color: #3b82f6; 
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444; 
+            --white: #ffffff; 
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 15px rgba(0,0,0,0.03);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--light-bg); display: flex; min-height: 100vh; color: var(--text-main); }
+
+        /* --- Sidebar (โครงสร้างจาก admin.html) --- */
+        .sidebar { 
+            width: 260px; 
+            background-color: var(--sidebar-bg); 
+            color: white; 
+            padding: 20px 10px; 
+            position: fixed; 
+            height: 100%; 
+            z-index: 100; 
+            transition: all 0.3s ease; 
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        .brand-logo-container {
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+        }
+        .main-logo { height: 65px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)); transition: transform 0.3s ease; }
+        .main-logo:hover { transform: scale(1.05); }
+        
+        #notificationMenu { position: relative; background-color: rgba(255, 255, 255, 0.05); margin-bottom: 20px; border: 1px solid rgba(80, 200, 120, 0.3); }
+        .menu-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; margin: 15px 0 8px 12px; letter-spacing: 1.2px; font-weight: 600; }
+        
+        .menu-item { 
+            padding: 12px 15px; 
+            margin-bottom: 5px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            transition: all 0.2s ease; 
+            color: #cbd5e1; 
+            text-decoration: none; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .menu-item:hover, .menu-item.active { background-color: rgba(80, 200, 120, 0.15); color: var(--primary-color); }
+        .sub-menu { padding-left: 5px; }
+        #bellBadge { display: none; position: absolute; top: -5px; left: 25px; background-color: var(--danger-color); color: white; border-radius: 50px; padding: 2px 7px; font-size: 10px; font-weight: bold; border: 2px solid var(--sidebar-bg); }
+
+        /* --- Main Content --- */
+        .main-content { flex: 1; margin-left: 260px; padding: 35px 40px; width: calc(100% - 260px); }
+
+        /* --- Style สำหรับ Card และ Form --- */
+        .promo-card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+        .promo-card h3 { margin-bottom: 20px; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
+
+        .promo-form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group.full { grid-column: span 2; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 12px 15px; border: 1px solid var(--border-color); border-radius: 12px;
+            outline: none; transition: 0.3s; background: var(--light-bg);
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary-color); background: #fff; }
+
+        .btn-save {
+            grid-column: span 2; background-color: var(--primary-color); color: white; border: none;
+            padding: 15px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(80, 200, 120, 0.25); transition: 0.3s;
+        }
+        .btn-save:hover { background-color: var(--primary-dark); transform: translateY(-2px); }
+
+        /* --- Table Style --- */
+        .table-card { background: var(--white); border-radius: 20px; border: 1px solid var(--border-color); overflow: hidden; box-shadow: var(--shadow-sm); }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f1f5f9; padding: 15px; text-align: left; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border-color); }
+        td { padding: 15px; border-bottom: 1px solid var(--border-color); font-size: 0.95rem; }
+        
+        .badge-qty { background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 50px; font-size: 0.8rem; font-weight: 600; }
+        .badge-discount { background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 50px; font-size: 0.8rem; font-weight: 600; }
+
+        .btn-del { color: var(--danger-color); cursor: pointer; border: none; background: none; font-weight: 600; font-size: 0.9rem; }
+
+        @media (max-width: 850px) { 
+            .sidebar { width: 75px; padding: 15px 5px; }
+            .main-logo { height: 35px; }
+            .menu-label, .menu-item span:last-of-type { display: none; }
+            .main-content { margin-left: 75px; width: calc(100% - 75px); padding: 20px 15px; }
+            .promo-form { grid-template-columns: 1fr; }
+            .form-group.full { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand-logo-container">
+            <img src="logo.png" alt="ธ.ไทวัง" class="main-logo">
+        </div>
+        
+        <a href="admin_notification.html" id="notificationMenu" class="menu-item" onclick="clearBadgeLocally()">
+            <span>🔔</span> <span>การแจ้งเตือนระบบ</span>
+            <div id="bellBadge">0</div>
+        </a>
+
+        <a href="home.html" class="menu-item">🏠 <span>หน้าหลักเว็บไซต์</span></a>
+        
+        <p class="menu-label">ระบบบริหารจัดการ</p>
+        <div class="sub-menu">
+            <a href="admin.html" class="menu-item">📊 <span>แผงควบคุมหลัก</span></a>
+            <a href="products.html" class="menu-item">📦 <span>จัดการรายการสินค้า</span></a>
+            <a href="orders.html" class="menu-item" onclick="clearBadgeLocally()">🛒 <span>รายการคำสั่งซื้อ</span></a>
+            <a href="driver.html" class="menu-item">📋 <span>จัดการข้อมูลพนักงาน</span></a>
+            <a href="driver_dashboard.html" class="menu-item">🚚 <span>ระบบจัดส่ง (Driver)</span></a>
+            <a href="admin_users.html" class="menu-item">👥 <span>จัดการสมาชิก</span></a>
+            <a href="admin_promotions.html" class="menu-item active">🎁 <span>ระบบจัดการโปรโมชั่น</span></a>
+        </div>
+        
+        <p class="menu-label" style="margin-top:auto;">บัญชีและการตั้งค่า</p>
+        <a href="login.html" class="menu-item">🔑 <span>เปลี่ยนบัญชี</span></a>
+        <a href="#" class="menu-item" onclick="logout()" style="color: var(--danger-color);">🚪 <span>ออกจากระบบ</span></a>
+    </div>
+
+    <div class="main-content">
+        <div style="margin-bottom: 30px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+            <h1 style="font-size: 1.8rem; font-weight: 600;">🎁 จัดการโปรโมชั่นส่วนลด</h1>
+        </div>
+
+        <div class="promo-card">
+            <h3 style="font-size: 1.2rem; font-weight: 600;">✨ เพิ่มโปรโมชั่นใหม่</h3>
+            <form id="promoForm" class="promo-form">
+                <input type="hidden" id="editPromoId">
+                <div class="form-group full">
+                    <label>ชื่อโปรโมชั่น</label>
+                    <input type="text" id="promoName" placeholder="เช่น โปรฯ ร้านค้า ซื้อเยอะลดแหลก" required>
+                </div>
+                <div class="form-group">
+                    <label>สินค้าที่ร่วมรายการ</label>
+                    <select id="promoProduct" required>
+                        <option value="" disabled selected>กำลังโหลดสินค้า...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ซื้อครบจำนวน (แพ็ค/ถัง)</label>
+                    <input type="number" id="minQty" placeholder="เช่น 10" required>
+                </div>
+                <div class="form-group full">
+                    <label>ส่วนลดที่จะได้รับ (บาท)</label>
+                    <input type="number" id="discountAmount" placeholder="เช่น 50" required>
+                </div>
+                <button type="submit" id="promoSubmitBtn" class="btn-save">💾 บันทึกข้อมูลโปรโมชั่น</button>
+                <button type="button" id="cancelEditBtn" style="display:none; background:#94a3b8; color:white; border:none; padding:10px; border-radius:12px; grid-column: span 2; cursor:pointer; margin-top:10px; font-weight:600;">ยกเลิกการแก้ไข</button>
+            </form>
+        </div>
+
+        <div class="promo-card">
+            <h3 style="font-size: 1.2rem; font-weight: 600;">📋 รายการโปรโมชั่นปัจจุบัน</h3>
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>สินค้า</th>
+                            <th>เงื่อนไข</th>
+                            <th>ส่วนลด</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="promoListBody">
+                        <tr><td colspan="4" style="text-align:center; padding:30px; color:var(--text-muted);">กำลังโหลดข้อมูล...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    <script type="module">
+        import { collection, onSnapshot, getDocs, doc, addDoc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const db = window.db;
+        const promoForm = document.getElementById('promoForm');
+        const productSelect = document.getElementById('promoProduct');
+        const promoListBody = document.getElementById('promoListBody');
+
+        const checkDB = setInterval(() => { if (window.db) { clearInterval(checkDB); init(); } }, 500);
+
+        async function init() {
+            fetchProducts();
+            loadPromotions();
+        }
+
+        async function fetchProducts() {
+            try {
+                const snap = await getDocs(collection(window.db, "products"));
+                let options = '<option value="" disabled selected>-- เลือกสินค้า --</option>';
+                snap.forEach(d => options += `<option value="${d.data().name}">${d.data().name}</option>`);
+                productSelect.innerHTML = options;
+            } catch (e) { console.error(e); }
+        }
+
+        function loadPromotions() {
+            onSnapshot(collection(window.db, "promotions"), (snap) => {
+                let html = '';
+                snap.forEach(d => {
+                    const p = d.data();
+                    html += `
+                        <tr>
+                            <td><strong>${p.productName}</strong><br><small style="color:var(--text-muted)">${p.promoName}</small></td>
+                            <td><span class="badge-qty">ซื้อครบ ${p.minQty} ชิ้น</span></td>
+                            <td><span class="badge-discount">- ฿${p.discountAmount}</span></td>
+                            <td>
+                                <button onclick="prepareEditPromo('${d.id}', '${p.promoName}', '${p.productName}', '${p.minQty}', '${p.discountAmount}')" style="color: #3b82f6; border:none; background:none; cursor:pointer; font-weight:600; margin-right:10px;">แก้ไข</button>
+                                <button onclick="deletePromotion('${d.id}')" class="btn-del">ลบ</button>
+                            </td>
+                        </tr>`;
+                });
+                promoListBody.innerHTML = html || '<tr><td colspan="4" style="text-align:center; padding:20px;">ยังไม่มีโปรโมชั่น</td></tr>';
+            });
+        }
+
+        promoForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editPromoId').value;
+            const data = {
+                promoName: document.getElementById('promoName').value,
+                productName: document.getElementById('promoProduct').value,
+                minQty: parseInt(document.getElementById('minQty').value),
+                discountAmount: parseFloat(document.getElementById('discountAmount').value),
+                updatedAt: new Date()
+            };
+            try {
+                if (id) await updateDoc(doc(window.db, "promotions", id), data);
+                else { data.createdAt = new Date(); await addDoc(collection(window.db, "promotions"), data); }
+                resetPromoForm();
+                alert("ดำเนินการสำเร็จ");
+            } catch (err) { alert(err.message); }
+        };
+
+        window.prepareEditPromo = (id, name, product, qty, discount) => {
+            document.getElementById('editPromoId').value = id;
+            document.getElementById('promoName').value = name;
+            document.getElementById('promoProduct').value = product;
+            document.getElementById('minQty').value = qty;
+            document.getElementById('discountAmount').value = discount;
+            document.getElementById('promoSubmitBtn').innerText = "💾 บันทึกการแก้ไข";
+            document.getElementById('cancelEditBtn').style.display = "block";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.deletePromotion = async (id) => { if (confirm("ลบโปรโมชั่นนี้?")) await deleteDoc(doc(window.db, "promotions", id)); };
+
+        function resetPromoForm() {
+            promoForm.reset();
+            document.getElementById('editPromoId').value = "";
+            document.getElementById('promoSubmitBtn').innerText = "💾 บันทึกข้อมูลโปรโมชั่น";
+            document.getElementById('cancelEditBtn').style.display = "none";
+        }
+
+        document.getElementById('cancelEditBtn').onclick = resetPromoForm;
+        window.logout = () => { localStorage.clear(); window.location.href = 'login.html'; };
+        window.clearBadgeLocally = () => { localStorage.setItem('admin_notify_count', '0'); const b = document.getElementById('bellBadge'); if(b){b.style.display='none'; b.innerText='0';} };
+    </script>
+</body>
+</html>

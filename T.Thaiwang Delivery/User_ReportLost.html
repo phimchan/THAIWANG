@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>แจ้งกรณีบรรจุภัณฑ์สูญหาย | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #10b981;
+            --primary-dark: #059669;
+            --danger-color: #ef4444;
+            --dark-bg: #1e293b;
+            --light-gray: #f8fafc;
+            --white: #ffffff;
+            --soft-green: #f0fdf4;
+            --border-color: #e2e8f0;
+            --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--light-gray); padding-bottom: 50px; color: #334155; }
+
+        /* --- Navbar --- */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .btn-back { text-decoration: none; color: var(--dark-bg); font-weight: 500; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; transition: 0.2s; }
+        .btn-back:hover { color: var(--primary-color); transform: translateX(-2px); }
+
+        /* --- Container --- */
+        .container { max-width: 600px; margin: 25px auto; padding: 0 15px; }
+
+        /* --- Report Card --- */
+        .report-card {
+            background: var(--white);
+            padding: clamp(25px, 5vw, 40px);
+            border-radius: 32px;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            border: 1px solid var(--border-color);
+            animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .icon-lost { font-size: 3.5rem; margin-bottom: 15px; display: inline-block; filter: drop-shadow(0 4px 6px rgba(239, 68, 68, 0.2)); }
+        
+        h2 { color: var(--dark-bg); margin-bottom: 8px; font-weight: 600; font-size: 1.5rem; letter-spacing: -0.5px; }
+        p.subtitle { color: #64748b; margin-bottom: 30px; font-size: 0.95rem; font-weight: 300; }
+
+        /* --- Qty Selection Area --- */
+        .input-group {
+            background: var(--soft-green);
+            padding: 30px 20px;
+            border-radius: 24px;
+            border: 2px dashed var(--primary-color);
+            margin-bottom: 30px;
+            box-shadow: inset 0 2px 4px rgba(16, 185, 129, 0.05);
+        }
+
+        label { display: block; font-weight: 500; color: var(--dark-bg); margin-bottom: 20px; font-size: 1rem; }
+
+        .qty-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .btn-qty {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: var(--white);
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-qty:active { transform: scale(0.9); background: var(--primary-color); color: var(--white); }
+
+        #lostQty { font-size: 2.2rem; font-weight: 700; min-width: 50px; color: var(--dark-bg); letter-spacing: -1px; }
+
+        /* --- Fine Display --- */
+        .fine-display {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed rgba(16, 185, 129, 0.3);
+        }
+        .fine-display p { font-weight: 500; letter-spacing: 0.5px; }
+        .fine-amount { font-size: 2.5rem; color: var(--danger-color); font-weight: 800; margin-top: 5px; letter-spacing: -1.5px; }
+
+        /* --- Payment Section --- */
+        #paymentSection {
+            display: none;
+            margin-top: 35px;
+            padding: 30px 20px;
+            background: var(--white);
+            border-radius: 28px;
+            border: 2px solid var(--primary-color);
+            animation: fadeIn 0.4s ease-out;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .qr-placeholder {
+            width: 240px;
+            height: 240px;
+            background: #ffffff;
+            margin: 20px auto;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e2e8f0;
+            box-shadow: var(--shadow-sm);
+            padding: 10px;
+        }
+        .qr-placeholder img { width: 100%; height: 100%; object-fit: contain; }
+
+        #paymentAmount { color: var(--primary-color); font-weight: 700; }
+
+        /* --- Buttons --- */
+        .btn-confirm {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 18px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.25);
+        }
+        .btn-confirm:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(16, 185, 129, 0.35); }
+        .btn-confirm:active { transform: translateY(1px); box-shadow: 0 5px 10px rgba(16, 185, 129, 0.2); }
+
+        .warning-note {
+            font-size: 0.85rem;
+            color: #b91c1c;
+            background: #fef2f2;
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin: 20px 0;
+            line-height: 1.5;
+            border: 1px solid #fee2e2;
+            text-align: left;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Mobile Responsive --- */
+        @media (max-width: 480px) {
+            .container { padding: 0 15px; margin: 15px auto; }
+            .report-card { padding: 30px 20px; border-radius: 28px; }
+            h2 { font-size: 1.35rem; }
+            .input-group { padding: 25px 15px; }
+            .btn-qty { width: 45px; height: 45px; }
+            #lostQty { font-size: 1.8rem; }
+            .fine-amount { font-size: 2.2rem; }
+            #paymentSection { padding: 25px 15px; border-radius: 24px; }
+            .qr-placeholder { width: 210px; height: 210px; }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="home.html" class="btn-back"><span>←</span> กลับสู่หน้าหลัก</a>
+        <h2 style="color: var(--primary-dark); font-size: 1.15rem; font-weight: 600;">แจ้งบรรจุภัณฑ์สูญหาย</h2>
+        <div style="width: 45px;"></div>
+    </nav>
+
+    <div class="container">
+        <div class="report-card" id="formCard">
+            <div class="icon-lost">⚠️</div>
+            <h2>ระบุจำนวนถังน้ำที่สูญหาย</h2>
+            <p class="subtitle">อัตราค่าธรรมเนียมกรณีบรรจุภัณฑ์สูญหาย 100 บาท ต่อใบ</p>
+
+            <div class="input-group">
+                <label>จำนวนบรรจุภัณฑ์ที่สูญหาย (ใบ)</label>
+                <div class="qty-control">
+                    <button class="btn-qty" onclick="changeQty(-1)">-</button>
+                    <span id="lostQty">1</span>
+                    <button class="btn-qty" onclick="changeQty(1)">+</button>
+                </div>
+
+                <div class="fine-display">
+                    <p style="font-size: 0.9rem; color: #64748b;">สรุปค่าธรรมเนียมสุทธิ</p>
+                    <div class="fine-amount">฿ <span id="totalFine">100</span></div>
+                </div>
+            </div>
+
+            <button class="btn-confirm" id="submitBtn" onclick="showPayment()">ยืนยันข้อมูลและดำเนินการชำระเงิน</button>
+
+            <div id="paymentSection">
+                <h3 style="color: var(--primary-dark); font-weight: 600; font-size: 1.2rem;">ชำระเงินผ่าน PromptPay</h3>
+                <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">ห้างหุ้นส่วนจำกัด ธ.ไทวัง (น้ำดื่มสะอาด)</p>
+                
+                <div class="qr-placeholder">
+                    <img id="qrImage" src="" alt="PromptPay QR Code">
+                </div>
+                
+                <p style="font-weight: 500; margin-bottom: 5px; font-size: 1.1rem; color: var(--dark-bg);">
+                    ยอดที่ต้องชำระ: <span id="paymentAmount">฿ 100</span>
+                </p>
+                
+                <div class="warning-note">
+                    <strong>คำแนะนำ:</strong> เมื่อดำเนินการโอนเงินเรียบร้อยแล้ว กรุณากดยืนยันข้อมูลด้านล่างเพื่อแจ้งเจ้าหน้าที่
+                </div>
+                
+                <button class="btn-confirm" onclick="finishReport()">แจ้งยืนยันการชำระเงิน</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    <script type="module">
+        import { collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        let currentQty = 1;
+        const finePerUnit = 100;
+        const shopPhone = "0933193149"; 
+
+        function updateQR(amount) {
+            document.getElementById('qrImage').src = `https://promptpay.io/${shopPhone}/${amount}.png`;
+        }
+
+        window.changeQty = (delta) => {
+            currentQty += delta;
+            if (currentQty < 1) currentQty = 1;
+            
+            document.getElementById('lostQty').innerText = currentQty;
+            const total = currentQty * finePerUnit;
+            document.getElementById('totalFine').innerText = total.toLocaleString();
+            document.getElementById('paymentAmount').innerText = `฿ ${total.toLocaleString()}`;
+            
+            if (document.getElementById('paymentSection').style.display === 'block') {
+                updateQR(total);
+            }
+        };
+
+        window.showPayment = () => {
+            const total = currentQty * finePerUnit;
+            updateQR(total);
+            document.getElementById('paymentSection').style.display = 'block';
+            document.getElementById('submitBtn').style.display = 'none';
+            setTimeout(() => {
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }, 100);
+        };
+
+        window.finishReport = async () => {
+            const userPhone = localStorage.getItem('userPhone');
+            const userName = localStorage.getItem('userName');
+            const totalFine = currentQty * finePerUnit;
+            const db = window.db;
+
+            if (!db) return alert("ขออภัย ระบบฐานข้อมูลขัดข้อง กรุณาลองใหม่อีกครั้ง");
+
+            if (confirm("ท่านได้ดำเนินการชำระค่าธรรมเนียมเรียบร้อยแล้วใช่หรือไม่?")) {
+                const btn = event.target;
+                btn.disabled = true;
+                btn.innerText = "กำลังส่งข้อมูล...";
+
+                try {
+                    await addDoc(collection(db, "lost_reports"), {
+                        customerName: userName,
+                        customerPhone: userPhone,
+                        lostQuantity: currentQty,
+                        totalFine: totalFine,
+                        reportType: "ถังน้ำสูญหาย",
+                        status: 'waiting_verify',
+                        createdAt: new Date()
+                    });
+
+                    alert("ดำเนินการส่งข้อมูลเรียบร้อยแล้ว เจ้าหน้าที่จะทำการตรวจสอบข้อมูลของท่านโดยเร็วที่สุด ขอบพระคุณครับ");
+                    window.location.href = 'home.html';
+                } catch (err) {
+                    alert("เกิดข้อผิดพลาดในการส่งข้อมูล: " + err.message);
+                    btn.disabled = false;
+                    btn.innerText = "แจ้งยืนยันการชำระเงิน";
+                }
+            }
+        };
+    </script>
+</body>
+</html>

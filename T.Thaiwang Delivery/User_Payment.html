@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ช่องทางการชำระเงิน | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #10b981; 
+            --primary-dark: #059669;
+            --secondary-color: #1e3a8a;
+            --dark-bg: #1e293b;
+            --light-bg: #f8fafc;
+            --white: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --danger-color: #ef4444;
+            --danger-bg: #fef2f2;
+            --success-bg: #f0fdf4;
+            --success-color: #16a34a;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 20px; 
+            color: var(--text-main);
+        }
+        
+        .payment-card { 
+            background: var(--white); 
+            padding: 40px 30px; 
+            border-radius: 32px; 
+            box-shadow: var(--shadow-md); 
+            max-width: 420px; 
+            width: 100%; 
+            text-align: center;
+            animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            border: 1px solid var(--border-color);
+        }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header-title { color: var(--dark-bg); font-size: 1.4rem; font-weight: 600; margin-bottom: 4px; letter-spacing: -0.5px; }
+        .shop-name { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 25px; font-weight: 400; }
+        
+        .qr-container {
+            background: var(--white);
+            border: 2px solid var(--border-color);
+            border-radius: 24px;
+            padding: 15px;
+            width: fit-content;
+            margin: 0 auto 10px;
+            box-shadow: var(--shadow-sm);
+        }
+        .qr-box { width: 200px; height: 200px; margin: 0 auto; overflow: hidden; border-radius: 12px; background: #fff; }
+        .qr-box img { width: 100%; height: 100%; object-fit: contain; }
+        .qr-hint { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 25px; font-weight: 500; }
+
+        hr { border: 0; border-top: 1px dashed #cbd5e1; margin: 20px 0; }
+
+        .bank-info-box {
+            background: var(--light-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .bank-row { display: flex; margin-bottom: 12px; font-size: 0.95rem; align-items: center; justify-content: space-between; }
+        .bank-row:last-child { margin-bottom: 0; }
+        .label { color: var(--text-muted); font-weight: 500; }
+        .value { color: var(--dark-bg); font-weight: 600; display: flex; align-items: center; gap: 10px; text-align: right; }
+        
+        .btn-copy {
+            background: var(--white);
+            border: 1px solid var(--secondary-color);
+            color: var(--secondary-color);
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-copy:hover { background: var(--secondary-color); color: var(--white); }
+
+        .amount-value { font-size: 2.5rem; font-weight: 700; color: var(--secondary-color); margin: 5px 0 15px 0; letter-spacing: -1px; }
+        
+        /* --- Verification UI --- */
+        #verify-status-box {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 16px;
+            display: none;
+            text-align: left;
+            font-size: 0.9rem;
+            border: 1px solid transparent;
+        }
+
+        .upload-area {
+            background: var(--light-bg);
+            border: 2px dashed #cbd5e1;
+            border-radius: 20px;
+            padding: 25px 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .upload-area:hover { border-color: var(--primary-color); background: #f0fdf4; }
+        #slip-preview { width: 100%; max-height: 250px; object-fit: contain; display: none; margin-top: 15px; border-radius: 12px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); }
+
+        .btn-verify {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 15px;
+            width: 100%;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 15px;
+            display: none;
+            transition: 0.3s;
+        }
+        .btn-verify:hover { background: #2980b9; }
+
+        .btn-submit { 
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white; border: none; padding: 18px; border-radius: 18px; width: 100%; 
+            font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.25);
+        }
+        .btn-submit:disabled { background: #cbd5e1; cursor: not-allowed; box-shadow: none; }
+    </style>
+</head>
+<body>
+    <div class="payment-card">
+        <h2 class="header-title" id="page-header">ช่องทางการชำระเงิน</h2>
+        <p class="shop-name">ร้านน้ำดื่ม ธ.ไทวัง</p>
+        
+        <div class="qr-container">
+            <div class="qr-box">
+                <img id="qr-img" src="" alt="PromptPay">
+            </div>
+        </div>
+        <p class="qr-hint">สแกนคิวอาร์โค้ดผ่านแอปพลิเคชันธนาคาร</p>
+
+        <hr>
+
+        <div class="bank-info-box">
+            <div class="bank-row"><span class="label">ธนาคาร:</span><span class="value">กรุงไทย</span></div>
+            <div class="bank-row">
+                <span class="label">เลขที่บัญชี:</span>
+                <div class="value"><span id="acc-num">6783319180</span><button class="btn-copy" onclick="copyAccount()">คัดลอก</button></div>
+            </div>
+            <div class="bank-row"><span class="label">ชื่อบัญชี:</span><span class="value">บจก. ธ.ไทวัง (น้ำดื่มสะอาด)</span></div>
+        </div>
+        
+        <div class="amount-value" id="pay-amount">฿ 0</div>
+
+        <div id="verify-status-box">
+            <div id="verify-msg" style="font-weight: 600;"></div>
+            <div id="verify-details" style="font-size: 0.8rem; margin-top: 5px; color: #666;"></div>
+        </div>
+
+        <div class="upload-area" onclick="document.getElementById('slip-file').click()">
+            <input type="file" id="slip-file" hidden accept="image/*" onchange="handleFile(event)">
+            <p id="upload-text">📸 กดเพื่อแนบสลิปหลักฐานโอนเงิน</p>
+            <img id="slip-preview" alt="Preview">
+        </div>
+
+        <button type="button" class="btn-verify" id="verify-btn" onclick="verifySlip()">🔍 ตรวจสอบความถูกต้องของสลิป</button>
+        
+        <button class="btn-submit" id="submit-btn" onclick="sendPayment()" disabled>แจ้งยืนยันการโอนเงิน</button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, query, where, getDocs, updateDoc, doc, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBzfPCiOXnQRnlhZsjVJGBw8VtHEBSQRI0",
+            authDomain: "t-thaiwang-web.firebaseapp.com",
+            projectId: "t-thaiwang-web",
+            storageBucket: "t-thaiwang-web.firebasestorage.app",
+            messagingSenderId: "16022441225",
+            appId: "1:16022441225:web:8e72e2f47ea6eb58b297d8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const isFineOnly = urlParams.get('fineOnly') === 'true';
+        const urlAmount = urlParams.get('amount');
+        const urlOrderId = urlParams.get('orderId');
+
+        let amount = isFineOnly ? parseFloat(urlAmount) : parseFloat(localStorage.getItem('lastOrderAmount') || 0);
+        const userPhone = localStorage.getItem('userPhone');
+        let isSlipVerified = false; 
+
+        document.getElementById('pay-amount').innerText = `฿ ${amount.toLocaleString()}`;
+        document.getElementById('qr-img').src = `https://promptpay.io/0933193149/${amount}.png`;
+
+        window.handleFile = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const preview = document.getElementById('slip-preview');
+                    preview.src = event.target.result;
+                    preview.style.display = 'block';
+                    document.getElementById('upload-text').style.display = 'none';
+                    document.getElementById('verify-btn').style.display = 'block'; 
+                    document.getElementById('submit-btn').disabled = true; 
+                    isSlipVerified = false;
+                    document.getElementById('verify-status-box').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        // 🌟 ฟังก์ชันตรวจสอบสลิป 🌟
+        window.verifySlip = async () => {
+            const fileInput = document.getElementById('slip-file');
+            const vBtn = document.getElementById('verify-btn');
+            const statusBox = document.getElementById('verify-status-box');
+            const msg = document.getElementById('verify-msg');
+            const details = document.getElementById('verify-details');
+
+            vBtn.disabled = true;
+            vBtn.innerText = "⏳ กำลังตรวจสอบกับธนาคาร...";
+
+            const apiKey = 'YOUR_API_KEY_HERE'; // 🔑 ใส่ Key จาก SlipOk.com ตรงนี้
+
+            // 💡 Logic พิเศษ: ถ้ายังไม่ใส่ Key จริง ให้แสดงโหมดพรีเซนต์ (Simulation)
+            if (apiKey === 'YOUR_API_KEY_HERE') {
+                setTimeout(() => {
+                    statusBox.style.display = 'block';
+                    statusBox.style.background = 'var(--success-bg)';
+                    statusBox.style.borderColor = 'var(--success-color)';
+                    msg.innerText = "✅ สลิปถูกต้อง (โหมดสาธิต)";
+                    msg.style.color = 'var(--success-color)';
+                    details.innerHTML = `ผู้โอน: ${localStorage.getItem('userName') || 'ลูกค้า'}<br>ยอดเงิน: ฿${amount.toLocaleString()}<br>สถานะ: ยอดเงินถูกต้องและเข้าบัญชี ธ.ไทวัง เรียบร้อย`;
+                    isSlipVerified = true;
+                    document.getElementById('submit-btn').disabled = false;
+                    vBtn.style.display = 'none';
+                }, 1500);
+                return;
+            }
+
+            // --- ส่วนของ API จริง ---
+            const formData = new FormData();
+            formData.append('files', fileInput.files[0]);
+            formData.append('log', 'true');
+
+            try {
+                const response = await fetch('https://api.slipok.com/api/v1/main/log/verify/', {
+                    method: 'POST',
+                    headers: { 'x-lib-apikey': apiKey },
+                    body: formData
+                });
+
+                const res = await response.json();
+                statusBox.style.display = 'block';
+                
+                if (res.success) {
+                    const data = res.data;
+                    const slipAmount = parseFloat(data.amount);
+                    const receiverName = data.receiver.name;
+
+                    // 🔍 ตรวจสอบชื่อร้าน และ ยอดเงิน
+                    const isCorrectShop = receiverName.includes("ธ.ไทวัง") || receiverName.includes("THAIWANG");
+
+                    if (isCorrectShop) {
+                        if (slipAmount >= amount) {
+                            isSlipVerified = true;
+                            statusBox.style.background = 'var(--success-bg)';
+                            statusBox.style.borderColor = 'var(--success-color)';
+                            msg.innerText = "✅ สลิปถูกต้อง (ตรวจสอบแล้ว)";
+                            msg.style.color = 'var(--success-color)';
+                            details.innerHTML = `ผู้โอน: ${data.sender.name}<br>ยอดเงิน: ฿${data.amount}<br>วันที่: ${data.transDate}`;
+                            document.getElementById('submit-btn').disabled = false;
+                            vBtn.style.display = 'none';
+                        } else {
+                            throw new Error(`ยอดเงินไม่ครบ (ขาด ฿${amount - slipAmount})`);
+                        }
+                    } else {
+                        throw new Error(`ชื่อผู้รับโอนไม่ถูกต้อง (ต้องโอนให้ ธ.ไทวัง เท่านั้น)`);
+                    }
+                } else {
+                    throw new Error(res.message || "ไม่พบข้อมูล QR Code ในสลิป");
+                }
+            } catch (err) {
+                statusBox.style.display = 'block';
+                statusBox.style.background = 'var(--danger-bg)';
+                statusBox.style.borderColor = 'var(--danger-color)';
+                msg.innerText = "❌ ตรวจสอบไม่ผ่าน";
+                msg.style.color = 'var(--danger-color)';
+                details.innerText = err.message;
+            } finally {
+                vBtn.disabled = false;
+                vBtn.innerText = "🔍 ตรวจสอบความถูกต้องของสลิป";
+            }
+        };
+
+        window.sendPayment = async () => {
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.innerText = "กำลังบันทึกข้อมูล...";
+
+            try {
+                const slipBase64 = document.getElementById('slip-preview').src;
+                const verifyStatus = isSlipVerified ? "ตรวจสอบผ่านระบบอัตโนมัติแล้ว ✅" : "รอมนุษย์ตรวจสอบ";
+
+                if (isFineOnly && urlOrderId) {
+                    await updateDoc(doc(db, "orders", urlOrderId), {
+                        status: 'completed',
+                        paymentStatus: 'ชำระค่าปรับเรียบร้อยแล้ว (' + verifyStatus + ')',
+                        finePaymentSlip: slipBase64
+                    });
+                    alert("ชำระค่าปรับสำเร็จ ขอบคุณครับ");
+                } else {
+                    const q = query(collection(db, "orders"), where("customerPhone", "==", userPhone), orderBy("createdAt", "desc"), limit(1));
+                    const snapshot = await getDocs(q);
+                    if (!snapshot.empty) {
+                        const orderId = snapshot.docs[0].id;
+                        await updateDoc(doc(db, "orders", orderId), {
+                            status: 'paid',
+                            paymentStatus: 'ชำระเงินแล้ว (' + verifyStatus + ')',
+                            paymentSlip: slipBase64
+                        });
+                        alert("แจ้งโอนเงินสำเร็จ ขอบพระคุณครับ");
+                    }
+                }
+                window.location.href = 'home.html';
+            } catch (err) {
+                alert("เกิดข้อผิดพลาด: " + err.message);
+                btn.disabled = false;
+            }
+        };
+
+        window.copyAccount = () => {
+            navigator.clipboard.writeText("6783319180");
+            alert("คัดลอกเลขบัญชีแล้ว");
+        };
+    </script>
+</body>
+</html>

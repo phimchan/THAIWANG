@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผงควบคุมหลัก | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #50C878; 
+            --primary-dark: #3dae63;
+            --dark-bg: #0f172a; 
+            --sidebar-bg: #1e293b;
+            --light-bg: #f8fafc;
+            --info-color: #3b82f6; 
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444; 
+            --white: #ffffff; 
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 15px rgba(0,0,0,0.03);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--light-bg); display: flex; min-height: 100vh; color: var(--text-main); }
+
+        /* --- Sidebar --- */
+        .sidebar { 
+            width: 260px; 
+            background-color: var(--sidebar-bg); 
+            color: white; 
+            padding: 20px 10px; 
+            position: fixed; 
+            height: 100%; 
+            z-index: 100; 
+            transition: all 0.3s ease; 
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .brand-logo-container {
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+        }
+
+        .main-logo {
+            height: 65px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+            transition: transform 0.3s ease;
+        }
+        .main-logo:hover { transform: scale(1.05); }
+        
+        #notificationMenu { position: relative; background-color: rgba(255, 255, 255, 0.05); margin-bottom: 20px; border: 1px solid rgba(80, 200, 120, 0.3); }
+        .menu-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; margin: 15px 0 8px 12px; letter-spacing: 1.2px; font-weight: 600; }
+        
+        .menu-item { 
+            padding: 12px 15px; 
+            margin-bottom: 5px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            transition: all 0.2s ease; 
+            color: #cbd5e1; 
+            text-decoration: none; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .menu-item:hover, .menu-item.active { background-color: rgba(80, 200, 120, 0.15); color: var(--primary-color); }
+        .sub-menu { padding-left: 5px; }
+
+        #bellBadge { display: none; position: absolute; top: -5px; left: 25px; background-color: var(--danger-color); color: white; border-radius: 50px; padding: 2px 7px; font-size: 10px; font-weight: bold; border: 2px solid var(--sidebar-bg); }
+
+        /* --- Main Content --- */
+        .main-content { flex: 1; margin-left: 260px; padding: 35px 40px; width: calc(100% - 260px); }
+
+        /* Hero Section */
+        .revenue-hero { 
+            background: linear-gradient(135deg, #2563eb, #312e81); 
+            color: white; 
+            padding: 40px 45px; 
+            border-radius: 24px; 
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.25); 
+            margin-bottom: 30px; 
+            position: relative; 
+            overflow: hidden;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center;
+        }
+        .revenue-hero h4 { font-weight: 400; color: #bfdbfe; margin-bottom: 10px; font-size: 1.1rem; letter-spacing: 0.5px; }
+        .revenue-hero h1 { font-size: 4rem; font-weight: 700; margin: 0; text-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+
+        /* Filter Bar */
+        .filter-bar { 
+            background: var(--white); 
+            padding: 20px 30px; 
+            border-radius: 20px; 
+            box-shadow: var(--shadow-md); 
+            margin-bottom: 30px; 
+            display: flex; 
+            gap: 20px; 
+            align-items: center; 
+            flex-wrap: wrap;
+            border: 1px solid var(--border-color); 
+            justify-content: space-between;
+        }
+        .filter-group { display: flex; align-items: center; gap: 15px; flex: 1; min-width: 250px; }
+        .filter-group label { font-weight: 600; font-size: 0.95rem; color: var(--text-main); white-space: nowrap; }
+        .filter-group select { 
+            flex: 1; 
+            padding: 12px 18px; 
+            border-radius: 12px; 
+            border: 1px solid var(--border-color); 
+            outline: none; 
+            background: var(--light-bg); 
+            font-size: 0.95rem; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            color: var(--text-main);
+        }
+        .filter-group select:focus { border-color: var(--primary-color); background: var(--white); box-shadow: 0 0 0 3px rgba(80, 200, 120, 0.1); }
+
+        .btn-refresh { 
+            background-color: var(--primary-color); 
+            color: white; 
+            border: none; 
+            padding: 12px 25px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            font-size: 0.95rem;
+            transition: all 0.3s ease; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(80, 200, 120, 0.25);
+            white-space: nowrap;
+        }
+        .btn-refresh:hover { background-color: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 6px 15px rgba(80, 200, 120, 0.3); }
+        .btn-refresh:active { transform: translateY(0); }
+
+        /* Stat Grid */
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; margin-bottom: 35px; }
+        .stat-card { 
+            background: var(--white); 
+            padding: 25px 30px; 
+            border-radius: 20px; 
+            box-shadow: var(--shadow-sm); 
+            text-align: left; 
+            transition: all 0.3s ease; 
+            border: 1px solid var(--border-color);
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: #cbd5e1; }
+        .stat-info p { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 500; }
+        .stat-info h2 { font-size: 2.2rem; font-weight: 700; color: var(--text-main); margin: 0; }
+        
+        .stat-icon {
+            width: 60px; height: 60px; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; box-shadow: inset 0 2px 4px rgba(255,255,255,0.5);
+        }
+
+        /* Chart Box */
+        .chart-box { 
+            background: var(--white); 
+            padding: 30px; 
+            border-radius: 24px; 
+            box-shadow: var(--shadow-md); 
+            border: 1px solid var(--border-color);
+        }
+        .chart-box h3 { margin-bottom: 25px; color: var(--text-main); font-weight: 600; font-size: 1.15rem; }
+
+        /* --- Responsive Mobile Styles --- */
+        @media (max-width: 850px) { 
+            /* ทำ Sidebar แบบไอคอนเล็กด้านซ้าย */
+            .sidebar { width: 75px; padding: 15px 5px; }
+            .brand-logo-container { padding: 5px; margin-bottom: 15px; }
+            .main-logo { height: 35px; }
+            .menu-label { display: none; }
+            .sub-menu { padding-left: 0; }
+            .menu-item { padding: 12px 0; justify-content: center; border-radius: 12px; }
+            
+            /* ซ่อนข้อความเมนู โชว์แค่ไอคอน */
+            .menu-item span:last-of-type { display: none; } 
+            .menu-item span:first-child { margin: 0; font-size: 1.2rem; }
+            
+            #notificationMenu { justify-content: center; }
+            #bellBadge { top: -2px; right: 8px; left: auto; padding: 2px 5px; font-size: 9px; }
+
+            /* ขยายเนื้อหาหลักให้เต็มจอ */
+            .main-content { margin-left: 75px; width: calc(100% - 75px); padding: 20px 15px; }
+            
+            .revenue-hero { padding: 30px 20px; border-radius: 20px; }
+            .revenue-hero h1 { font-size: 2.5rem; }
+            .revenue-hero h4 { font-size: 0.95rem; }
+
+            .filter-bar { padding: 15px; flex-direction: column; align-items: stretch; gap: 15px; border-radius: 16px; }
+            .filter-group { flex-direction: column; align-items: stretch; min-width: 100%; gap: 10px; }
+            .filter-group label { margin-bottom: 0; }
+            .btn-refresh { justify-content: center; padding: 14px; font-size: 1rem; }
+
+            .stat-grid { grid-template-columns: 1fr; gap: 15px; }
+            .stat-card { padding: 20px; border-radius: 16px; }
+            .stat-info h2 { font-size: 1.8rem; }
+            .stat-icon { width: 50px; height: 50px; font-size: 1.4rem; }
+
+            .chart-box { padding: 20px 15px; border-radius: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand-logo-container">
+            <img src="logo.png" alt="ธ.ไทวัง" class="main-logo">
+        </div>
+        
+        <a href="admin_notification.html" id="notificationMenu" class="menu-item" onclick="clearBadgeLocally()">
+            <span>🔔</span> <span>การแจ้งเตือนระบบ</span>
+            <div id="bellBadge">0</div>
+        </a>
+
+        <a href="home.html" class="menu-item">🏠 <span>หน้าหลักเว็บไซต์</span></a>
+        
+        <p class="menu-label">ระบบบริหารจัดการ</p>
+        <div class="sub-menu">
+            <a href="admin.html" class="menu-item active">📊 <span>แผงควบคุมหลัก</span></a>
+            <a href="products.html" class="menu-item">📦 <span>จัดการรายการสินค้า</span></a>
+            <a href="orders.html" class="menu-item" onclick="clearBadgeLocally()">🛒 <span>รายการคำสั่งซื้อ</span></a>
+            <a href="driver.html" class="menu-item">📋 <span>จัดการข้อมูลพนักงาน</span></a>
+            <a href="driver_dashboard.html" class="menu-item">🚚 <span>ระบบจัดส่ง (Driver)</span></a>
+            <a href="admin_users.html" class="menu-item">👥 <span>จัดการสมาชิก</span></a>
+            <a href="admin_promotions.html" class="menu-item">🎁 <span>ระบบจัดการโปรโมชั่น</span></a>
+        </div>
+        
+        <p class="menu-label" style="margin-top:auto;">บัญชีและการตั้งค่า</p>
+        <a href="login.html" class="menu-item">🔑 <span>เปลี่ยนบัญชี</span></a>
+        <a href="#" class="menu-item" onclick="logout()" style="color: var(--danger-color);">🚪 <span>ออกจากระบบ</span></a>
+    </div>
+
+    <div class="main-content">
+        <div class="revenue-hero">
+            <h4>ยอดรวมรายรับประจำเดือนนี้</h4>
+            <h1 id="dash-income-total">฿ 0</h1>
+        </div>
+
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label>📍 เลือกดูรอบเดือน:</label>
+                <select id="selectMonth">
+                    <option value="0">มกราคม</option><option value="1">กุมภาพันธ์</option><option value="2">มีนาคม</option>
+                    <option value="3">เมษายน</option><option value="4">พฤษภาคม</option><option value="5">มิถุนายน</option>
+                    <option value="6">กรกฎาคม</option><option value="7">สิงหาคม</option><option value="8">กันยายน</option>
+                    <option value="9">ตุลาคม</option><option value="10">พฤศจิกายน</option><option value="11">ธันวาคม</option>
+                </select>
+                <select id="selectYear"></select>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button onclick="window.filterFinance()" class="btn-refresh">🔄 ประมวลผลใหม่</button>
+                <button id="btn-export-json" onclick="window.exportDatabaseJSON()" style="background: var(--dark-bg); color: white; border: none; padding: 12px 25px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 0.95rem; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25); white-space: nowrap;">
+                    💾 โหลดฐานข้อมูล (.json)
+                </button>
+            </div>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <p>น้ำดื่มแบบขวด (ซื้อขาด)</p>
+                    <h2 id="dash-income-bottle">฿ 0</h2>
+                </div>
+                <div class="stat-icon" style="background: #eff6ff; color: var(--info-color);">💧</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <p>น้ำดื่มแบบถัง (ยืม/มัดจำ)</p>
+                    <h2 id="dash-income-tank-rent">฿ 0</h2>
+                </div>
+                <div class="stat-icon" style="background: #fffbeb; color: var(--warning-color);">🛢️</div>
+            </div>
+        </div>
+
+        <div class="chart-box">
+            <h3>📈 วิเคราะห์สัดส่วนรายได้</h3>
+            <canvas id="incomeChart" height="90"></canvas>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+
+    <script type="module">
+        import { collection, query, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        window.filterFinance = async () => {
+            if (!window.db) return;
+            const selectedMonth = parseInt(document.getElementById('selectMonth').value);
+            const selectedYear = parseInt(document.getElementById('selectYear').value);
+            let total = 0, bottle = 0, tRent = 0;
+
+            const q = query(collection(window.db, "orders"));
+            const snapshot = await getDocs(q);
+
+            snapshot.forEach(docSnap => {
+                const ord = docSnap.data();
+                if (ord.createdAt && ord.status !== 'cancelled') {
+                    const date = ord.createdAt.toDate ? ord.createdAt.toDate() : new Date(ord.createdAt);
+                    if (date.getMonth() === selectedMonth && date.getFullYear() === selectedYear) {
+                        total += parseFloat(ord.totalPrice || 0);
+                        if (ord.items) {
+                            ord.items.forEach(i => {
+                                const itemPrice = (parseFloat(i.price) * parseInt(i.qty)) || 0;
+                                if (i.name.includes('ขวด')) bottle += itemPrice;
+                                else tRent += itemPrice;
+                            });
+                        }
+                        if (ord.lostTankFine) tRent += parseFloat(ord.lostTankFine);
+                    }
+                }
+            });
+
+            document.getElementById('dash-income-total').innerText = `฿ ${total.toLocaleString()}`;
+            document.getElementById('dash-income-bottle').innerText = `฿ ${bottle.toLocaleString()}`;
+            document.getElementById('dash-income-tank-rent').innerText = `฿ ${tRent.toLocaleString()}`;
+            window.updateChart(bottle, 0, tRent);
+        };
+
+        const checkDB = setInterval(() => {
+            if (window.db) { clearInterval(checkDB); window.filterFinance(); }
+        }, 500);
+
+        // 🌟 ฟังก์ชันดึงข้อมูล Database เป็น JSON 🌟
+        window.exportDatabaseJSON = async () => {
+            if (!window.db) return alert("รอระบบเชื่อมต่อฐานข้อมูลสักครู่...");
+            const btn = document.getElementById('btn-export-json');
+            if (btn) btn.innerHTML = "⏳ กำลังดึงข้อมูล...";
+
+            const collectionsToExport = ["users", "orders", "products", "drivers"];
+            let dbBackup = {};
+
+            try {
+                for (let colName of collectionsToExport) {
+                    const snapshot = await getDocs(collection(window.db, colName));
+                    dbBackup[colName] = [];
+                    snapshot.forEach(doc => {
+                        dbBackup[colName].push({ id: doc.id, ...doc.data() });
+                    });
+                }
+
+                const jsonString = JSON.stringify(dbBackup, null, 2);
+                const blob = new Blob([jsonString], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                
+                const today = new Date().toISOString().split('T')[0];
+                link.download = `thaiwang_database_backup_${today}.json`;
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                if (btn) btn.innerHTML = "✅ โหลดสำเร็จ!";
+                setTimeout(() => { if (btn) btn.innerHTML = "💾 โหลดฐานข้อมูล (.json)"; }, 3000);
+
+            } catch (error) {
+                console.error("Export Error:", error);
+                alert("เกิดข้อผิดพลาดในการดึงข้อมูล: " + error.message);
+                if (btn) btn.innerHTML = "💾 โหลดฐานข้อมูล (.json)";
+            }
+        };
+    </script>
+
+    <script>
+        window.clearBadgeLocally = function() {
+            localStorage.setItem('admin_notify_count', '0');
+            const badge = document.getElementById('bellBadge');
+            if(badge) { badge.style.display = 'none'; badge.innerText = '0'; }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedCount = parseInt(localStorage.getItem('admin_notify_count') || '0');
+            const badge = document.getElementById('bellBadge');
+            if (savedCount > 0 && badge) { badge.innerText = savedCount; badge.style.display = 'block'; }
+
+            const yearSelect = document.getElementById('selectYear');
+            if (yearSelect) {
+                const currentYear = new Date().getFullYear();
+                for (let i = 0; i < 5; i++) {
+                    let yearAD = currentYear - i;
+                    let yearBE = yearAD + 543;
+                    let opt = document.createElement('option');
+                    opt.value = yearAD; opt.innerHTML = yearBE;
+                    yearSelect.appendChild(opt);
+                }
+            }
+            document.getElementById('selectMonth').value = new Date().getMonth();
+        });
+
+        window.updateChart = function(bottle, tBuy, tRent) {
+            const ctx = document.getElementById('incomeChart');
+            if (!ctx) return;
+            if (window.incomeChartInstance) window.incomeChartInstance.destroy();
+            window.incomeChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['แบบขวด (ซื้อขาด)', 'แบบถัง (ยืม/มัดจำ)'],
+                    datasets: [{
+                        label: 'ยอดรายรับ (บาท)',
+                        data: [bottle, tRent],
+                        backgroundColor: ['#3b82f6', '#f59e0b'],
+                        borderRadius: 12, barThickness: 60
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { borderDash: [5, 5] } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        };
+    </script>
+</body>
+</html>

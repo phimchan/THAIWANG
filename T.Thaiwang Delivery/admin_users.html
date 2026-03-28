@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการข้อมูลสมาชิก | ธ.ไทวัง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #50C878;
+            --primary-dark: #3dae63;
+            --dark-bg: #1a253a;
+            --light-bg: #f8fafc;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            --warning-color: #f59e0b;
+            --white: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 15px rgba(0,0,0,0.03);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--light-bg); display: flex; min-height: 100vh; color: var(--text-main); }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--dark-bg);
+            color: white;
+            padding: 20px 10px;
+            position: fixed;
+            height: 100%;
+            z-index: 100;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .brand-logo-container {
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .main-logo {
+            height: 65px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+            transition: transform 0.3s ease;
+        }
+        .main-logo:hover { transform: scale(1.05); }
+
+        #notificationMenu { position: relative; background-color: rgba(255, 255, 255, 0.05); margin-bottom: 20px; border: 1px solid rgba(80, 200, 120, 0.3); }
+        .menu-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; margin: 15px 0 8px 12px; letter-spacing: 1.2px; font-weight: 600; }
+
+        .menu-item {
+            padding: 12px 15px;
+            margin-bottom: 5px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #cbd5e1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .menu-item:hover, .menu-item.active { background-color: rgba(80, 200, 120, 0.15); color: var(--primary-color); }
+        .sub-menu { padding-left: 5px; }
+
+        #bellBadge { display: none; position: absolute; top: -5px; left: 25px; background-color: var(--danger-color); color: white; border-radius: 50px; padding: 2px 7px; font-size: 10px; font-weight: bold; border: 2px solid var(--dark-bg); }
+
+        /* --- Main Content --- */
+        .main-content { flex: 1; margin-left: 260px; padding: 35px 40px; width: calc(100% - 260px); }
+        .header-title { margin-bottom: 30px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; }
+        .header-title h1 { color: var(--dark-bg); font-weight: 600; font-size: clamp(1.4rem, 4vw, 1.8rem); display: flex; align-items: center; gap: 10px; }
+        .header-title p { color: var(--text-muted); font-size: 0.95rem; margin-top: 5px; }
+
+        .form-card { background: var(--white); padding: 25px; border-radius: 20px; box-shadow: var(--shadow-md); border: 1px solid var(--border-color); }
+        .search-container { position: relative; margin-bottom: 25px; }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 15px 14px 45px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: var(--light-bg);
+            outline: none;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .search-input:focus { border-color: var(--primary-color); background: var(--white); box-shadow: 0 0 0 3px rgba(80, 200, 120, 0.1); }
+        .search-container::before { content: '🔍'; position: absolute; left: 18px; top: 50%; transform: translateY(-50%); font-size: 1rem; color: var(--text-muted); }
+
+        .table-wrapper { border-radius: 16px; overflow: hidden; border: 1px solid var(--border-color); }
+        .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        
+        table { width: 100%; border-collapse: collapse; min-width: 800px; background: var(--white); }
+        th { background-color: #f1f5f9; color: var(--text-muted); text-align: left; padding: 15px 20px; font-size: 0.85rem; text-transform: uppercase; border-bottom: 1px solid var(--border-color); letter-spacing: 0.5px; }
+        td { padding: 15px 20px; border-bottom: 1px solid var(--border-color); vertical-align: middle; font-size: 0.95rem; color: var(--text-main); }
+        tr:hover { background-color: #f8fafc; }
+
+        .user-avatar {
+            width: 45px !important; height: 45px !important; border-radius: 50% !important; background: var(--primary-color);
+            display: flex; align-items: center; justify-content: center; font-weight: 600; color: white;
+            overflow: hidden; border: 2px solid #fff; box-shadow: var(--shadow-sm);
+        }
+        .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .action-btns { display: flex; gap: 8px; justify-content: center; }
+        .btn-detail { background: #eff6ff; color: var(--info-color); border: 1px solid #bfdbfe; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; font-weight: 500; transition: 0.2s; }
+        .btn-detail:hover { background: var(--info-color); color: white; }
+        
+        .btn-delete-user { background: #fef2f2; color: var(--danger-color); border: 1px solid #fecdd3; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; font-weight: 500; transition: 0.2s; }
+        .btn-delete-user:hover { background: var(--danger-color); color: white; }
+
+        /* --- Modal --- */
+        .modal { display: none; position: fixed; z-index: 1001; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); overflow-y: auto; padding: 20px 0; }
+        .modal-content { background: white; margin: 0 auto; padding: 30px; width: 92%; max-width: 700px; border-radius: 24px; position: relative; animation: slideDown 0.3s ease-out; box-shadow: var(--shadow-lg); }
+        @keyframes slideDown { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .close-modal { position: absolute; right: 20px; top: 20px; width: 32px; height: 32px; border-radius: 50%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer; color: var(--text-muted); transition: 0.2s; border: none; }
+        .close-modal:hover { background: #e2e8f0; color: var(--danger-color); }
+        
+        #mUserTitle { font-size: 1.4rem; color: var(--dark-bg); margin-bottom: 5px; }
+
+        .summary-box { padding: 20px; border-radius: 16px; background: var(--white); border: 1px solid var(--border-color); border-top: 4px solid var(--primary-color); box-shadow: var(--shadow-sm); }
+        
+        .info-label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; display: block; font-weight: 500; }
+        .edit-input { width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 15px; outline: none; font-size: 0.95rem; background: var(--light-bg); transition: 0.3s; }
+        .edit-input:focus { border-color: var(--primary-color); background: var(--white); box-shadow: 0 0 0 3px rgba(80, 200, 120, 0.1); }
+
+        .user-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .user-summary-grid .summary-box { text-align: center; padding: 25px 15px; }
+        .user-summary-grid h5 { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 500; }
+        .user-summary-grid p { font-size: 1.6rem; font-weight: 600; color: var(--dark-bg); }
+
+        .history-table-container { max-height: 250px; overflow-y: auto; margin-top: 15px; border: 1px solid var(--border-color); border-radius: 12px; }
+        .history-table { width: 100%; border-collapse: collapse; }
+        .history-table th { background: #f8fafc; padding: 12px 15px; position: sticky; top: 0; }
+        .history-table td { padding: 12px 15px; font-size: 0.9rem; }
+
+        .btn-save-edit { width: 100%; padding: 14px; background: var(--primary-color); color: white; border: none; border-radius: 12px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 12px rgba(80, 200, 120, 0.2); }
+        .btn-save-edit:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+        /* --- Responsive Mobile Styles --- */
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; padding: 15px 5px; }
+            .sidebar .brand-logo-container { padding: 10px; margin-bottom: 15px; }
+            .main-logo { height: 40px; }
+            .menu-item { justify-content: center; padding: 12px; border-radius: 10px; }
+            .menu-item span:not(:first-child), .menu-label, .sub-menu { display: none; }
+            #notificationMenu { padding: 12px; }
+            
+            .main-content { margin-left: 70px; padding: 25px 15px; width: calc(100% - 70px); }
+            .header-title h1 { font-size: 1.4rem; }
+            .form-card { padding: 15px; border-radius: 16px; }
+            
+            .user-summary-grid { grid-template-columns: 1fr; gap: 12px; }
+            .modal-content { padding: 20px 15px; margin-top: 10px; }
+            
+            .search-input { padding: 12px 15px 12px 40px; font-size: 0.9rem; }
+            .search-container::before { left: 15px; }
+            
+            th, td { padding: 12px 10px; font-size: 0.85rem; }
+            .action-btns { flex-direction: column; gap: 5px; }
+            .btn-detail, .btn-delete-user { padding: 6px 10px; font-size: 0.75rem; width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="brand-logo-container">
+            <img src="logo.png" alt="ธ.ไทวัง" class="main-logo">
+        </div>
+        <a href="admin_notification.html" id="notificationMenu" class="menu-item" onclick="clearBadgeLocally()">
+            <span>🔔</span> <span>การแจ้งเตือนระบบ</span>
+            <div id="bellBadge">0</div>
+        </a>
+        <a href="home.html" class="menu-item">🏠 <span>หน้าหลักเว็บไซต์</span></a>
+        <p class="menu-label">ระบบบริหารจัดการ</p>
+        <div class="sub-menu">
+            <a href="admin.html" class="menu-item">📊 <span>แผงควบคุมหลัก</span></a>
+            <a href="products.html" class="menu-item">📦 <span>จัดการรายการสินค้า</span></a>
+            <a href="orders.html" class="menu-item">🛒 <span>รายการคำสั่งซื้อ</span></a>
+            <a href="driver.html" class="menu-item">📋 <span>จัดการข้อมูลพนักงาน</span></a>
+            <a href="driver_dashboard.html" class="menu-item">🚚 <span>ระบบจัดส่ง (Driver)</span></a>
+            <a href="admin_users.html" class="menu-item active">👥 <span>จัดการสมาชิก</span></a>
+            <a href="admin_promotions.html" class="menu-item">🎁 <span>ระบบจัดการโปรโมชั่น</span></a>
+        </div>
+        <p class="menu-label" style="margin-top:auto;">บัญชีและการตั้งค่า</p>
+        <a href="login.html" class="menu-item">🔑 <span>เปลี่ยนบัญชี</span></a>
+        <a href="#" class="menu-item" onclick="logout()" style="color: var(--danger-color);">🚪
+            <span>ออกจากระบบ</span></a>
+    </div>
+
+    <div class="main-content">
+        <div class="header-title">
+            <h1>👥 จัดการฐานข้อมูลสมาชิก</h1>
+            <p>ตรวจสอบรายละเอียด ประวัติ รูปโปรไฟล์ และยอดถังค้างของลูกค้า</p>
+        </div>
+
+        <div class="form-card">
+            <div class="search-container">
+                <input type="text" id="adminUserSearch" class="search-input" placeholder="ค้นหาตามชื่อผู้ใช้งาน หรือ หมายเลขโทรศัพท์...">
+            </div>
+            <div class="table-wrapper">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 70px; text-align: center;">รูปภาพ</th>
+                                <th>ชื่อผู้ใช้งาน / เบอร์โทร</th>
+                                <th style="width: 100px; text-align: center;">ถังค้าง</th>
+                                <th style="width: 180px;">วันเวลาที่สมัคร</th>
+                                <th style="text-align: center; width: 160px;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-user-list-area">
+                            <tr>
+                                <td colspan="5" style="text-align:center; padding: 50px; color: var(--text-muted);">
+                                    กำลังเรียกดูข้อมูลสมาชิก...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="userDetailModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="window.closeUserModal()">&times;</button>
+            <h2 id="mUserTitle">รายละเอียดสมาชิก</h2>
+            <div id="mUserAvatarArea" style="margin: 20px 0; text-align: center;"></div>
+
+            <div class="summary-box" style="border-top-color: var(--warning-color); margin-bottom: 20px; text-align: left;">
+                <h5 style="margin-bottom: 15px; color: var(--dark-bg); font-size: 1.05rem;">📝 แก้ไขข้อมูลลูกค้า</h5>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <label class="info-label">ชื่อผู้ใช้งาน</label>
+                        <input type="text" id="editCustomerName" class="edit-input" placeholder="ระบุชื่อลูกค้า">
+                    </div>
+                    <div style="flex: 1; min-width: 200px;">
+                        <label class="info-label">เบอร์โทรศัพท์</label>
+                        <input type="tel" id="editCustomerPhone" class="edit-input" placeholder="ระบุเบอร์โทรศัพท์">
+                    </div>
+                </div>
+                <button onclick="window.saveCustomerEditByAdmin()" class="btn-save-edit">บันทึกข้อมูลลูกค้า</button>
+            </div>
+
+            <div class="user-summary-grid">
+                <div class="summary-box">
+                    <h5>ยอดซื้อสะสมสุทธิ</h5>
+                    <p id="mTotalSpent">฿ 0</p>
+                </div>
+                <div class="summary-box" style="border-top-color: var(--danger-color);">
+                    <h5>ถังที่ต้องคืน (ปัจจุบัน)</h5>
+                    <p id="mTankStatus" style="color: var(--danger-color);">0 ใบ</p>
+                </div>
+            </div>
+
+            <div class="summary-box" style="border-top-color: var(--info-color); margin-top: 20px; text-align: left;">
+                <h5 style="font-size: 1.05rem; color: var(--dark-bg);">ที่อยู่จัดส่งที่บันทึกไว้</h5>
+                <div id="mUserAddressArea" style="font-size: 0.95rem; color: var(--text-main); margin-top: 10px; line-height: 1.6;">กำลังดึงข้อมูล...</div>
+            </div>
+
+            <h4 style="margin-top: 30px; text-align: left; font-size: 1.1rem; color: var(--dark-bg);">ประวัติการสั่งซื้อล่าสุด</h4>
+            <div class="history-table-container">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>วันที่</th>
+                            <th>สินค้า</th>
+                            <th>ยอดรวม</th>
+                            <th>สถานะ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mOrderHistory"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    <script>
+        window.clearBadgeLocally = function () {
+            localStorage.setItem('admin_notify_count', '0');
+            const badge = document.getElementById('bellBadge');
+            if (badge) { badge.style.display = 'none'; badge.innerText = '0'; }
+        };
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedCount = parseInt(localStorage.getItem('admin_notify_count') || '0');
+            const badge = document.getElementById('bellBadge');
+            if (savedCount > 0 && badge) {
+                badge.innerText = savedCount;
+                badge.style.display = 'block';
+            }
+        });
+        window.logout = function () { if (confirm('ต้องการออกจากระบบ?')) { localStorage.clear(); window.location.href = 'login.html'; } };
+    </script>
+
+    <script type="module">
+        import { collection, query, orderBy, onSnapshot, getDocs, where, doc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        let allUsers = [];
+        let allOrdersData = [];
+
+        async function loadAllOrdersForCalculation() {
+            if(!window.db) return;
+            const qOrd = query(collection(window.db, "orders"));
+            const snapshot = await getDocs(qOrd);
+            allOrdersData = snapshot.docs.map(doc => doc.data());
+        }
+
+        function calculateTanks(userPhone) {
+            let maxOrderedInSingleRound = 0; 
+            let totalLostPaid = 0; 
+
+            const userOrders = allOrdersData.filter(o => o.customerPhone === userPhone);
+
+            userOrders.forEach(order => {
+                let tanksInThisOrder = 0;
+                
+                if (order.items && Array.isArray(order.items)) {
+                    order.items.forEach(item => {
+                        if (item.name && (item.name.includes("ถัง") || item.name.includes("ยืม"))) {
+                            tanksInThisOrder += parseInt(item.qty || 0, 10);
+                        }
+                    });
+                } else if (order.productName && (order.productName.includes("ถัง") || order.productName.includes("ยืม"))) {
+                    tanksInThisOrder += parseInt(order.quantity || 0, 10);
+                }
+
+                if (tanksInThisOrder > maxOrderedInSingleRound) {
+                    maxOrderedInSingleRound = tanksInThisOrder;
+                }
+
+                if (order.lostTankQty && order.lostTankQty > 0) {
+                    const isPaid = order.paymentSlip || order.finePaymentSlip || (order.paymentStatus && order.paymentStatus.includes('เรียบร้อย')) || order.status === 'completed';
+                    if (isPaid) {
+                        totalLostPaid += parseInt(order.lostTankQty, 10);
+                    }
+                }
+            });
+
+            let currentPendingTanks = maxOrderedInSingleRound - totalLostPaid;
+            return currentPendingTanks > 0 ? currentPendingTanks : 0;
+        }
+
+        function initAdminUsers() {
+            const checkDb = setInterval(async () => {
+                if (window.db) {
+                    clearInterval(checkDb);
+                    
+                    await loadAllOrdersForCalculation(); 
+                    
+                    const qUsers = query(collection(window.db, "users"), orderBy("createdAt", "desc"));
+                    onSnapshot(qUsers, async (snapshot) => {
+                        allUsers = [];
+                        snapshot.forEach((doc) => {
+                            allUsers.push({ id: doc.id, ...doc.data() });
+                        });
+                        renderUserList(allUsers);
+                    });
+                }
+            }, 500);
+        }
+
+        async function renderUserList(users) {
+            const listArea = document.getElementById('admin-user-list-area');
+            if (users.length === 0) {
+                listArea.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:50px;">ไม่พบข้อมูลสมาชิก</td></tr>';
+                return;
+            }
+
+            let rows = '';
+            for (const u of users) {
+                let dateStr = '-';
+                if (u.createdAt) {
+                    const dateObj = (typeof u.createdAt.toDate === 'function') ? u.createdAt.toDate() : new Date(u.createdAt);
+                    dateStr = dateObj.toLocaleDateString('th-TH');
+                }
+
+                const pendingTanks = calculateTanks(u.phone);
+                
+                const userOrders = allOrdersData.filter(o => o.customerPhone === u.phone);
+
+                // 🌟 เช็คว่ามีค่าปรับค้างชำระหรือไม่ 🌟
+                const hasPendingFine = userOrders.some(o => o.status === 'pending_fine');
+                const fineBadge = hasPendingFine ? `<br><span style="display:inline-block; margin-top:6px; background:#fef2f2; color:#ef4444; border:1px solid #fecdd3; padding:2px 8px; border-radius:8px; font-size:0.75rem; font-weight:600;">⚠️ ค้างค่าปรับ</span>` : '';
+
+                const tankStyle = pendingTanks > 0 
+                    ? 'style="background: #fef2f2; color: #ef4444; padding: 4px 10px; border-radius: 8px; font-weight: 600; border: 1px solid #fecdd3;"' 
+                    : 'style="color:#888;"';
+
+                const avatarSrc = u.avatarUrl || 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
+
+                rows += `
+                    <tr>
+                        <td>
+                            <div class="user-avatar"><img src="${avatarSrc}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'"></div>
+                        </td>
+                        <td>
+                            <strong style="color:var(--dark-bg); font-size:1.05rem;">${u.username || 'ไม่ระบุชื่อ'}</strong><br>
+                            <small style="color:var(--text-muted);">${u.phone || ''}</small>
+                            ${fineBadge}
+                        </td>
+                        <td style="text-align:center;"><span ${tankStyle}>${pendingTanks} ใบ</span></td>
+                        <td style="color:var(--text-muted); font-size:0.9rem;">${dateStr}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button onclick="window.viewUserDetail('${u.username}', '${u.phone}', '${u.id}')" class="btn-detail">รายละเอียด</button>
+                                <button onclick="window.deleteUser('${u.id}')" class="btn-delete-user" ${u.role === 'admin' ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>ลบ</button>
+                            </div>
+                        </td>
+                    </tr>`;
+            }
+            listArea.innerHTML = rows;
+        }
+
+        document.getElementById('adminUserSearch').addEventListener('input', (e) => {
+            const text = e.target.value.toLowerCase();
+            const filtered = allUsers.filter(u =>
+                (u.username && u.username.toLowerCase().includes(text)) ||
+                (u.phone && u.phone.toLowerCase().includes(text))
+            );
+            renderUserList(filtered);
+        });
+
+        window.deleteUser = async (id) => {
+            if (confirm('ยืนยันการลบบัญชีผู้ใช้นี้?')) {
+                try {
+                    await deleteDoc(doc(window.db, "users", id));
+                    alert('ลบสำเร็จ');
+                } catch (err) {
+                    alert('Error: ' + err.message);
+                }
+            }
+        };
+
+        window.viewUserDetail = async (username, phone, userId) => {
+            window.currentEditingUserId = userId; 
+
+            const historyBody = document.getElementById('mOrderHistory');
+            const addressArea = document.getElementById('mUserAddressArea');
+            historyBody.innerHTML = '<tr><td colspan="4" style="text-align:center;">กำลังโหลด...</td></tr>';
+            addressArea.innerHTML = 'กำลังโหลดที่อยู่...';
+
+            let totalSpent = 0;
+            const pendingTanks = calculateTanks(phone);
+            
+            try {
+                const userOrders = allOrdersData.filter(o => o.customerPhone === phone);
+                userOrders.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+                
+                // 🌟 เช็คค่าปรับเพื่อเอาไปโชว์บนหัว Modal 🌟
+                const hasPendingFine = userOrders.some(o => o.status === 'pending_fine');
+                const fineAlertHtml = hasPendingFine ? `<span style="font-size: 0.85rem; color: #ef4444; background: #fef2f2; padding: 4px 10px; border-radius: 8px; border: 1px solid #fecdd3; margin-left: 10px; vertical-align: middle; font-weight: 500;">⚠️ ค้างชำระค่าปรับ</span>` : '';
+                
+                document.getElementById('mUserTitle').innerHTML = `รายละเอียด: คุณ ${username} ${fineAlertHtml}`;
+                document.getElementById('editCustomerName').value = username;
+                document.getElementById('editCustomerPhone').value = phone;
+
+                if (userOrders.length > 0 && userOrders[0].address) {
+                    addressArea.innerHTML = `📍 ${userOrders[0].address}`;
+                } else {
+                    addressArea.innerHTML = '<span style="color:#888;">ไม่พบข้อมูลที่อยู่</span>';
+                }
+
+                let orderRows = '';
+                userOrders.forEach((ord) => {
+                    let dateObj = ord.createdAt?.toDate ? ord.createdAt.toDate() : new Date(ord.createdAt);
+                    let dateStr = dateObj.toLocaleDateString('th-TH');
+                    
+                    const price = parseFloat(ord.totalPrice) || 0;
+                    if(ord.status === 'completed') totalSpent += price;
+
+                    const statusTxt = ord.status === 'completed' ? '<span style="color:#10b981; font-weight:600;">สำเร็จ</span>' : '<span style="color:#f59e0b;">รอส่ง</span>';
+                    const productName = ord.items ? ord.items[0].name + (ord.items.length > 1 ? ' และอื่นๆ' : '') : (ord.productName || '-');
+
+                    orderRows += `<tr>
+                        <td style="border-bottom:1px solid #eee;">${dateStr}</td>
+                        <td style="border-bottom:1px solid #eee;">${productName}</td>
+                        <td style="border-bottom:1px solid #eee; color:var(--primary-dark); font-weight:500;">฿${price.toLocaleString()}</td>
+                        <td style="border-bottom:1px solid #eee;">${statusTxt}</td>
+                    </tr>`;
+                });
+
+                document.getElementById('mTotalSpent').innerText = `฿ ${totalSpent.toLocaleString()}`;
+                document.getElementById('mTankStatus').innerText = `${pendingTanks} ใบ`;
+                historyBody.innerHTML = orderRows || '<tr><td colspan="4" style="text-align:center;">ไม่พบประวัติ</td></tr>';
+                
+                document.getElementById('userDetailModal').style.display = 'block';
+            } catch (err) { 
+                alert('Error: ' + err.message); 
+            }
+        };
+
+        window.closeUserModal = () => { document.getElementById('userDetailModal').style.display = 'none'; };
+
+        window.saveCustomerEditByAdmin = async () => {
+            const newName = document.getElementById('editCustomerName').value.trim();
+            const newPhone = document.getElementById('editCustomerPhone').value.trim();
+            const userId = window.currentEditingUserId;
+
+            if(!newName || !newPhone || !userId) return alert("ข้อมูลไม่ครบถ้วน");
+
+            try {
+                await updateDoc(doc(window.db, "users", userId), {
+                    username: newName,
+                    phone: newPhone
+                });
+                alert("บันทึกข้อมูลเรียบร้อยแล้ว");
+                window.closeUserModal();
+            } catch (error) {
+                alert("Error: " + error.message);
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', initAdminUsers);
+
+    </script>
+</body>
+</html>
